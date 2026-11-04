@@ -86,7 +86,7 @@ class Hauptfenster(Gtk.ApplicationWindow):
         bearbeiten.append("_Alles Eindeutige ändern", "win.alles")
         bearbeiten.append("_Zwischenablage einfügen und prüfen", "win.einfuegen")
         bearbeiten.append("Ganzen Text _kopieren", "win.kopieren")
-        bearbeiten.append("Dik_tieren an/aus", "win.diktieren")
+        bearbeiten.append("_Diktieren an/aus", "win.diktieren")
         bearbeiten.append("_Einstellungen", "win.einstellungen")
         # Übersetzen steht in der Menüleiste: eine Sprache anklicken genügt.
         uebersetzen = Gio.Menu()
@@ -115,18 +115,6 @@ class Hauptfenster(Gtk.ApplicationWindow):
         self.b_vorlesen.set_no_show_all(True)
         self.b_vorlesen.set_visible(vorlesen.kann_vorlesen())
         self.leiste_oben.pack_start(self.b_vorlesen, False, False, 0)
-        # Diktieren: ein Umschalter mit Text (nicht nur Symbol) — Vorleseprogramme
-        # melden „gedrückt/nicht gedrückt“, und der Zustand steht auch im Wort,
-        # nicht nur in der Farbe. Alt+T oder Strg+D von der Tastatur.
-        self.b_diktat = Gtk.ToggleButton.new_with_mnemonic("Dik_tieren")
-        self.b_diktat.set_image(Gtk.Image.new_from_icon_name("audio-input-microphone", Gtk.IconSize.BUTTON))
-        self.b_diktat.set_always_show_image(True)
-        self.b_diktat.set_tooltip_text(self._DIKTAT_TIPP)
-        self.b_diktat.get_accessible().set_description(self._DIKTAT_TIPP)
-        self._diktat_klick = self.b_diktat.connect("clicked", self._diktat_umschalten)
-        self.b_diktat.set_no_show_all(True)
-        self.b_diktat.set_visible(diktat.hat_mikro_programm())
-        self.leiste_oben.pack_start(self.b_diktat, False, False, 0)
         self.oben.pack_start(self.leiste_oben, False, False, 0)
 
     def _baue_inhalt(self):
@@ -150,6 +138,20 @@ class Hauptfenster(Gtk.ApplicationWindow):
         self.feld.connect("getippt", self._getippt)
         self.feld.connect("lage-geaendert", self._lage_geaendert)
         haupt.pack_start(self.feld, True, True, 0)
+        # Diktieren: großer, runder Umschalter unten rechts IM Textfeld — ein
+        # fester Ort, groß genug zum Treffen. Der Zustand steht nicht nur in der
+        # Farbe: Mikrofon = bereit, Stopp-Quadrat = Aufnahme läuft; dazu meldet
+        # ein Vorleseprogramm „gedrückt“. Tastatur: Strg+D oder Menü Bearbeiten.
+        self.b_diktat = Gtk.ToggleButton()
+        self.b_diktat.set_image(Gtk.Image.new_from_icon_name("audio-input-microphone-symbolic", Gtk.IconSize.LARGE_TOOLBAR))
+        self.b_diktat.get_style_context().add_class("diktat-knopf")
+        self.b_diktat.get_accessible().set_name("Diktieren")
+        self.b_diktat.set_tooltip_text(self._DIKTAT_TIPP)
+        self.b_diktat.get_accessible().set_description(self._DIKTAT_TIPP)
+        self._diktat_klick = self.b_diktat.connect("clicked", self._diktat_umschalten)
+        self.b_diktat.set_no_show_all(True)
+        self.b_diktat.set_visible(diktat.hat_mikro_programm())
+        self.feld.in_die_ecke(self.b_diktat)
 
         # Wortleiste: „Weiter mit“ oder „Meintest du“
         self.leiste = Gtk.Box(spacing=6)
@@ -700,7 +702,7 @@ class Hauptfenster(Gtk.ApplicationWindow):
         threading.Thread(target=lauf, daemon=True, name="vorlesen").start()
 
     # ------------------------------------------------------------------ Diktieren
-    # Ein Klick (oder Strg+D, Alt+T, Menü Bearbeiten): Mikrofon an, der Text
+    # Ein Klick (oder Strg+D, Menü Bearbeiten): Mikrofon an, der Text
     # erscheint nach jeder Sprechpause am Zeiger. Nochmal oder Esc: aus. Fehlt
     # die Erkennung, bietet die App an, sie selbst einzurichten.
     _DIKTAT_TIPP = "Diktieren — einmal klicken, sprechen, der Text erscheint (Strg+D). Esc beendet."
@@ -710,8 +712,10 @@ class Hauptfenster(Gtk.ApplicationWindow):
         self.b_diktat.handler_block(self._diktat_klick)
         self.b_diktat.set_active(an)
         self.b_diktat.handler_unblock(self._diktat_klick)
-        self.b_diktat.set_label("Dik_tieren: an" if an else "Dik_tieren")
-        self.b_diktat.set_use_underline(True)
+        self.b_diktat.set_image(Gtk.Image.new_from_icon_name(
+            "media-playback-stop-symbolic" if an else "audio-input-microphone-symbolic",
+            Gtk.IconSize.LARGE_TOOLBAR))
+        self.b_diktat.set_tooltip_text("Diktat beenden (Strg+D oder Esc)" if an else self._DIKTAT_TIPP)
 
     def _diktat_umschalten(self, *_):
         if self._diktat in ("ende", "einrichten"):

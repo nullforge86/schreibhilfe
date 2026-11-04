@@ -39,7 +39,7 @@ class Schreibfeld(Gtk.Overlay):
         self.ansicht.set_left_margin(12)
         self.ansicht.set_right_margin(12)
         self.ansicht.set_top_margin(10)
-        self.ansicht.set_bottom_margin(10)
+        self.ansicht.set_bottom_margin(64)      # Platz für den Diktier-Knopf in der Ecke
         self.ansicht.set_accepts_tab(False)
         self.ansicht.set_pixels_below_lines(3)
         self.ansicht.get_accessible().set_name("Dein Text")
@@ -104,6 +104,14 @@ class Schreibfeld(Gtk.Overlay):
         finally:
             self._intern -= 1
         self.platzhalter.set_visible(not self.get_text())
+
+    def in_die_ecke(self, knopf):
+        """Setzt einen Knopf unten rechts in die Ecke des Feldes (über den Text)."""
+        knopf.set_halign(Gtk.Align.END)
+        knopf.set_valign(Gtk.Align.END)
+        knopf.set_margin_end(18)       # links der Bildlaufleiste
+        knopf.set_margin_bottom(10)
+        self.add_overlay(knopf)
 
     _dmarke = None      # Anfang des Diktats, das gerade wächst
     _dlaenge = 0

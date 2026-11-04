@@ -78,7 +78,7 @@ Ein zweiter Start holt das laufende Fenster nach vorn (Gtk.Application).
 | Wortleiste unter dem Feld | *Weiter mit* (ab 3 Buchstaben) / *Meintest du* (nach dem Klang) |
 | **KI-Werkzeuge** | Für wen? · Worum geht's? · KI-Korrektur · Vorschläge · Übersetzen |
 | Werkzeugleiste | Einfügen (und gleich prüfen), Kopieren, Vorlesen, Diktieren |
-| **Diktieren** (Mikrofon-Knopf, Strg+D) | Klick → sprechen: der Text wächst beim Sprechen Wort für Wort am Zeiger (nach einer Pause mit Satzzeichen endgültig); Klick beendet. Offline (Whisper), nichts verlässt den Rechner |
+| **Diktieren** (großer Mikrofon-Knopf unten rechts im Feld, Strg+D) | Klick → sprechen: der Text wächst beim Sprechen Wort für Wort am Zeiger (nach einer Pause mit Satzzeichen endgültig); Klick beendet. Offline (Whisper), nichts verlässt den Rechner |
 | Menü Datei | Text aus Datei öffnen / als Datei speichern |
 | **Einstellungen** (Strg+,) | ersetzen im selben Fenster die Schreibansicht; Esc = zurück |
 

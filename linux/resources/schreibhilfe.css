@@ -32,3 +32,7 @@ button:focus, entry:focus, combobox:focus, radiobutton:focus, notebook tab:focus
 button, entry, combobox button { min-height: 22px; padding-top: 2px; padding-bottom: 2px; }
 .empfaenger:checked { font-weight: bold; }
 .empfaenger:checked label { text-decoration: underline; }
+
+/* Diktier-Knopf unten rechts im Feld: groß, rund, Zustand auch an der Form */
+.diktat-knopf { min-width: 44px; min-height: 44px; padding: 0; border-radius: 22px; }
+.diktat-knopf:checked { background-image: none; background-color: #c01c28; color: #ffffff; }
