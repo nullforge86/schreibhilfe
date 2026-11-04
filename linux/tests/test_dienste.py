@@ -301,3 +301,39 @@ class TestPfade(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class TestDiktat(unittest.TestCase):
+    def test_mikrobefehl_nimmt_das_erste_vorhandene_programm(self):
+        from services import diktat
+        self.assertEqual(diktat.mikro_befehl(lambda n: "/usr/bin/" + n)[0], "parecord")
+        nur_alsa = lambda n: "/usr/bin/arecord" if n == "arecord" else None
+        self.assertEqual(diktat.mikro_befehl(nur_alsa)[0], "arecord")
+        self.assertIsNone(diktat.mikro_befehl(lambda n: None))
+
+    @staticmethod
+    def _ton(sekunden, laut):
+        import array
+        import math
+        n = int(16000 * sekunden)
+        werte = array.array("h", (int(8000 * math.sin(i / 5)) if laut else 0 for i in range(n)))
+        return werte.tobytes()
+
+    def test_ton_wird_an_sprechpausen_geschnitten(self):
+        from services import diktat_lauf
+        strom = (self._ton(1, True) + self._ton(1.5, False)
+                 + self._ton(1, True) + self._ton(1.5, False))
+        ereignisse = list(diktat_lauf.segmente([strom[i:i + 4096] for i in range(0, len(strom), 4096)]))
+        self.assertEqual([a for a, _ in ereignisse].count("fertig"), 2)
+        self.assertGreaterEqual([a for a, _ in ereignisse].count("zwischen"), 2)   # Wort für Wort
+        self.assertEqual(ereignisse[0][0], "zwischen")
+
+    def test_stille_und_kurzes_klicken_ergibt_nichts(self):
+        from services import diktat_lauf
+        strom = self._ton(2, False) + self._ton(0.1, True) + self._ton(2, False)
+        self.assertEqual(list(diktat_lauf.segmente([strom])), [])
+
+    def test_letzter_abschnitt_wird_beim_ende_noch_geliefert(self):
+        from services import diktat_lauf
+        self.assertEqual(list(diktat_lauf.segmente([self._ton(1, True)]))[-1][0], "fertig")

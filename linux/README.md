@@ -19,7 +19,7 @@ sudo apt install gir1.2-gtksource-3.0 speech-dispatcher   # empfohlen: Strg+Z im
 sudo apt install build-essential dpkg-dev debhelper librsvg2-bin lintian   # nur zum Bauen
 ./linux/build-deb.sh                          # baut nach linux/dist/, installiert nichts
 ./linux/build-deb.sh --pruefen                # dazu dpkg-deb --info/--contents und lintian
-sudo apt install ./linux/dist/stevie-schreibhilfe_1.0.5_all.deb
+sudo apt install ./linux/dist/stevie-schreibhilfe_1.0.9_all.deb
 ```
 
 `build-deb.sh` baut in einer Wegwerf-Kopie und lässt `linux/benutzer/`
@@ -77,7 +77,8 @@ Ein zweiter Start holt das laufende Fenster nach vorn (Gtk.Application).
 | **Rückgängig / Löschen / Zurückholen** | wie in der Handy-App |
 | Wortleiste unter dem Feld | *Weiter mit* (ab 3 Buchstaben) / *Meintest du* (nach dem Klang) |
 | **KI-Werkzeuge** | Für wen? · Worum geht's? · KI-Korrektur · Vorschläge · Übersetzen |
-| Werkzeugleiste | Einfügen (und gleich prüfen), Kopieren, Vorlesen |
+| Werkzeugleiste | Einfügen (und gleich prüfen), Kopieren, Vorlesen, Diktieren |
+| **Diktieren** (Mikrofon-Knopf, Strg+D) | Klick → sprechen: der Text wächst beim Sprechen Wort für Wort am Zeiger (nach einer Pause mit Satzzeichen endgültig); Klick beendet. Offline (Whisper), nichts verlässt den Rechner |
 | Menü Datei | Text aus Datei öffnen / als Datei speichern |
 | **Einstellungen** (Strg+,) | ersetzen im selben Fenster die Schreibansicht; Esc = zurück |
 
@@ -164,6 +165,7 @@ Installieren, Starten und Entfernen des Pakets.
 | „Schreibhilfe braucht GTK 3 für Python“ | `sudo apt install python3-gi gir1.2-gtk-3.0` |
 | `python3 linux/main.py` scheitert an GTK, obwohl installiert | ein aktives venv ohne PyGObject — `deactivate` oder `/usr/bin/python3` nehmen; der Paket-Starter nutzt immer `/usr/bin/python3` |
 | Zwei „Schreibhilfe“ im Menü | `./linux/install.sh --weg` (Eintrag aus dem Projektordner entfernen) |
+| Kein Mikrofon-Knopf | `sudo apt install pulseaudio-utils` (Aufnahmeprogramm). Beim ersten Klick fragt die App, ob sie das Diktieren einrichten darf (lädt einmalig ~600 MB nach `~/.local/share/schreibhilfe/diktat`); von Hand: `./linux/diktat-einrichten.sh [--modell base\|medium]`, dazu `SCHREIBHILFE_DIKTAT_MODELL` setzen |
 | Vorlesen grau | `sudo apt install speech-dispatcher`, oder Piper mit `./stimme-holen.sh` |
 | KI-Knöpfe grau | Schlüssel oder Ollama-Modell in den Einstellungen eintragen |
 | `build-deb.sh`: „Es fehlt: …“ | `sudo apt install build-essential dpkg-dev debhelper librsvg2-bin python3` |

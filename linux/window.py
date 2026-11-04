@@ -8,15 +8,17 @@ sich über GLib.idle_add zurück; der Hauptfaden bleibt frei.
 
 import json
 import os
+import subprocess
 import threading
 
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, Gio, GLib, Gtk   # noqa: E402
+gi.require_version("Atk", "1.0")
+from gi.repository import Atk, Gdk, Gio, GLib, Gtk   # noqa: E402
 
 from services import einstellungen as ein            # noqa: E402
-from services import klang, ki, pfade, pruefung, vorlesen   # noqa: E402
+from services import diktat, klang, ki, pfade, pruefung, vorlesen   # noqa: E402
 from ui.editor import Schreibfeld                      # noqa: E402
 from ui.einstellungen import EinstellungenSeite   # noqa: E402
 from ui.funde import FundeListe                         # noqa: E402
@@ -52,6 +54,7 @@ class Hauptfenster(Gtk.ApplicationWindow):
         self._speicher_uhr = 0
         self._wort_uhr = 0
         self._beschaeftigt = False
+        self._diktat = None               # None | "aufnahme" | "erkennt"
 
         # Die Größe zuerst: Nach dem ersten Anzeigen ignoriert das Fenster sie.
         self._geometrie_laden()
@@ -81,45 +84,50 @@ class Hauptfenster(Gtk.ApplicationWindow):
         bearbeiten = Gio.Menu()
         bearbeiten.append("_Prüfen", "win.pruefen")
         bearbeiten.append("_Alles Eindeutige ändern", "win.alles")
+        bearbeiten.append("_Zwischenablage einfügen und prüfen", "win.einfuegen")
+        bearbeiten.append("Ganzen Text _kopieren", "win.kopieren")
+        bearbeiten.append("Dik_tieren an/aus", "win.diktieren")
         bearbeiten.append("_Einstellungen", "win.einstellungen")
+        # Übersetzen steht in der Menüleiste: eine Sprache anklicken genügt.
+        uebersetzen = Gio.Menu()
+        for sp in ein.SPRACHEN:
+            uebersetzen.append(sp, "win.uebersetzen::" + sp)
         hilfe = Gio.Menu()
         hilfe.append("_Über Schreibhilfe", "win.ueber")
         menue.append_submenu("_Datei", datei)
         menue.append_submenu("_Bearbeiten", bearbeiten)
+        menue.append_submenu("Über_setzen", uebersetzen)
         menue.append_submenu("_Hilfe", hilfe)
         self.oben.pack_start(Gtk.MenuBar.new_from_model(menue), False, False, 0)
 
-        leiste = Gtk.Toolbar()
-        leiste.set_style(Gtk.ToolbarStyle.BOTH_HORIZ)
-
-        def knopf(icon, text, tipp, fn=None, aktion=None):
-            k = Gtk.ToolButton()
-            k.set_icon_name(icon)
-            k.set_label(text)
-            k.set_is_important(True)
-            k.set_tooltip_text(tipp)
-            if aktion:
-                k.set_action_name(aktion)
-            else:
-                k.connect("clicked", fn)
-            leiste.insert(k, -1)
-            return k
-
-        self.b_einfuegen = knopf("edit-paste", "Einfügen",
-                                 "Text aus der Zwischenablage einfügen und prüfen", self._einfuegen)
-        self.b_kopieren = knopf("edit-copy", "Kopieren", "Ganzen Text kopieren", self._kopieren)
-        # Nur sichtbar, wenn dieser Rechner überhaupt sprechen kann: ein toter
+        # Die Leiste oben: was am Text arbeitet. Einfügen, Kopieren und die
+        # Einstellungen stehen nur im Menü „Bearbeiten“ — nichts doppelt.
+        self.leiste_oben = Gtk.Box(spacing=6)
+        for r in ("top", "bottom", "start", "end"):
+            getattr(self.leiste_oben, "set_margin_" + r)(4)
+        # Vorlesen nur, wenn dieser Rechner überhaupt sprechen kann: ein toter
         # Knopf ist schlimmer als keiner.
-        self.b_vorlesen = knopf("audio-volume-high", "Vorlesen",
-                                "Text vorlesen — das Ohr stolpert über Fehler", self._vorlesen_umschalten)
+        self.b_vorlesen = Gtk.Button.new_with_mnemonic("_Vorlesen")
+        self.b_vorlesen.set_image(Gtk.Image.new_from_icon_name("audio-volume-high", Gtk.IconSize.BUTTON))
+        self.b_vorlesen.set_always_show_image(True)
+        self.b_vorlesen.set_tooltip_text("Text vorlesen — das Ohr stolpert über Fehler")
+        self.b_vorlesen.connect("clicked", self._vorlesen_umschalten)
         self.b_vorlesen.set_no_show_all(True)
         self.b_vorlesen.set_visible(vorlesen.kann_vorlesen())
-        trenner = Gtk.SeparatorToolItem()
-        trenner.set_draw(False)
-        trenner.set_expand(True)
-        leiste.insert(trenner, -1)
-        knopf("preferences-system", "Einstellungen", "Einstellungen (Strg+,)", aktion="win.einstellungen")
-        self.oben.pack_start(leiste, False, False, 0)
+        self.leiste_oben.pack_start(self.b_vorlesen, False, False, 0)
+        # Diktieren: ein Umschalter mit Text (nicht nur Symbol) — Vorleseprogramme
+        # melden „gedrückt/nicht gedrückt“, und der Zustand steht auch im Wort,
+        # nicht nur in der Farbe. Alt+T oder Strg+D von der Tastatur.
+        self.b_diktat = Gtk.ToggleButton.new_with_mnemonic("Dik_tieren")
+        self.b_diktat.set_image(Gtk.Image.new_from_icon_name("audio-input-microphone", Gtk.IconSize.BUTTON))
+        self.b_diktat.set_always_show_image(True)
+        self.b_diktat.set_tooltip_text(self._DIKTAT_TIPP)
+        self.b_diktat.get_accessible().set_description(self._DIKTAT_TIPP)
+        self._diktat_klick = self.b_diktat.connect("clicked", self._diktat_umschalten)
+        self.b_diktat.set_no_show_all(True)
+        self.b_diktat.set_visible(diktat.hat_mikro_programm())
+        self.leiste_oben.pack_start(self.b_diktat, False, False, 0)
+        self.oben.pack_start(self.leiste_oben, False, False, 0)
 
     def _baue_inhalt(self):
         # Ein Fenster, zwei Ansichten: Schreiben und Einstellungen tauschen
@@ -149,12 +157,16 @@ class Hauptfenster(Gtk.ApplicationWindow):
         self.leiste.set_no_show_all(True)
         haupt.pack_start(self.leiste, False, False, 0)
 
+        # Alles auf einen Blick, nichts versteckt: Fundkarten, dann der Kontext
+        # (Für wen? Worum? Mit KI?), darunter die festen Knöpfe.
         self.funde = FundeListe(self._uebernimm)
         self.funde.set_no_show_all(True)
+        self.funde.get_accessible().set_name("Funde")
         haupt.pack_start(self.funde, False, False, 0)
 
         stand = Gtk.Box(spacing=6)
         self.status = Gtk.Label(xalign=0)
+        self.status.get_accessible().set_name("Meldung")
         self.status.set_line_wrap(True)
         self.status.set_selectable(True)
         stand.pack_start(self.status, True, True, 0)
@@ -163,12 +175,11 @@ class Hauptfenster(Gtk.ApplicationWindow):
         stand.pack_end(self.zaehler, False, False, 0)
         haupt.pack_start(stand, False, False, 0)
 
-        reihe = Gtk.Box(spacing=6)
         self.b_pruefen = Gtk.Button.new_with_mnemonic("_Prüfen")
         self.b_pruefen.set_image(Gtk.Image.new_from_icon_name("tools-check-spelling-symbolic", Gtk.IconSize.BUTTON))
         self.b_pruefen.set_always_show_image(True)
         self.b_pruefen.get_style_context().add_class("suggested-action")
-        self.b_pruefen.set_tooltip_text("Zeigt jeden Fund als Karte (Strg+Eingabe)")
+        self.b_pruefen.set_tooltip_text("Prüft den Text ohne KI und ohne Internet; jeder Fund wird eine Karte (Strg+Eingabe)")
         self.b_pruefen.connect("clicked", lambda *_: self.pruefen())
         self.b_alles = Gtk.Button.new_with_mnemonic("_Alles ändern")
         self.b_alles.set_tooltip_text("Wendet alles Eindeutige auf einmal an; die Stellen leuchten grün")
@@ -178,17 +189,17 @@ class Hauptfenster(Gtk.ApplicationWindow):
         self.b_leeren = Gtk.Button.new_with_mnemonic("_Löschen")
         self.b_leeren.get_style_context().add_class("destructive-action")
         self.b_leeren.connect("clicked", self._leeren_oder_zurueck)
-        reihe.pack_start(self.b_pruefen, False, False, 0)
-        reihe.pack_start(self.b_alles, False, False, 0)
-        reihe.pack_start(self.b_zurueck, False, False, 0)
-        reihe.pack_end(self.b_leeren, False, False, 0)
-        haupt.pack_start(reihe, False, False, 0)
+        self.leiste_oben.pack_start(self.b_alles, False, False, 0)
+        self.leiste_oben.pack_start(self.b_zurueck, False, False, 0)
+        self.leiste_oben.pack_end(self.b_leeren, False, False, 0)
+        self.leiste_oben.show_all()
 
         self.kasten = KiKasten()
+        self.kasten.connect("empfaenger-gewaehlt", self._empfaenger_gewaehlt)
         self.kasten.connect("korrigieren", self._ki_korrigieren)
         self.kasten.connect("vorschlaege", self._ki_vorschlaege)
-        self.kasten.connect("uebersetzen", self._ki_uebersetzen)
-        self.kasten.connect("empfaenger-gewaehlt", self._empfaenger_gewaehlt)
+        self.kasten.reihe.pack_start(self.b_pruefen, True, True, 0)
+        self.kasten.reihe.reorder_child(self.b_pruefen, 0)     # Prüfen | KI-Korrektur | Vorschläge
         haupt.pack_start(self.kasten, False, False, 0)
 
         self.b_zurueck.set_no_show_all(True)
@@ -202,14 +213,20 @@ class Hauptfenster(Gtk.ApplicationWindow):
             # In der Einstellungs-Ansicht ruht alles andere.
             a.connect("activate", lambda *_: fn() if name == "einstellungen" or not self.einstellungsseite else None)
             self.add_action(a)
-            for t in tasten:
-                self.get_application().set_accels_for_action("win." + name, [t])
+            if tasten:
+                self.get_application().set_accels_for_action("win." + name, list(tasten))
         aktion("einstellungen", self.einstellungen_oeffnen, "<Primary>comma")
         aktion("ueber", self.ueber_zeigen)
         aktion("oeffnen", self.datei_oeffnen, "<Primary>o")
         aktion("speichern", self.datei_speichern, "<Primary>s")
         aktion("pruefen", self.pruefen, "<Primary>Return")
         aktion("alles", self.alles_aendern, "<Primary><Shift>Return")
+        aktion("einfuegen", self._einfuegen)
+        aktion("kopieren", self._kopieren)
+        aktion("diktieren", self._diktat_umschalten, "<Primary>d")
+        ue = Gio.SimpleAction.new("uebersetzen", GLib.VariantType.new("s"))
+        ue.connect("activate", lambda _a, wert: self._uebersetzen_los(wert.get_string()))
+        self.add_action(ue)
 
     # ---------------------------------------------------------------- Ansicht
     def _ansicht_anwenden(self):
@@ -263,19 +280,29 @@ class Hauptfenster(Gtk.ApplicationWindow):
         woerter = len(text.split())
         self.zaehler.set_text("" if not woerter else "1 Wort" if woerter == 1 else "%d Wörter" % woerter)
         leer = not text.strip()
-        for b in (self.b_pruefen, self.b_alles, self.b_kopieren, self.b_vorlesen):
+        for b in (self.b_pruefen, self.b_alles, self.b_vorlesen):
             b.set_sensitive(not leer and not self._beschaeftigt)
         pfeil = self.zurueck_im_eimer and self.vorheriger_text is not None
         self.b_leeren.set_label("_Zurückholen" if pfeil else "_Löschen")
         self.b_leeren.set_use_underline(True)
         self.b_leeren.set_sensitive(bool(text) or pfeil)
         self.b_zurueck.set_visible(self.vorheriger_text is not None and not self.zurueck_im_eimer)
-        self.b_einfuegen.set_sensitive(not self._beschaeftigt)
+        for name, ok in (("kopieren", not leer and not self._beschaeftigt), ("einfuegen", not self._beschaeftigt)):
+            a = self.lookup_action(name)
+            if a is not None:
+                a.set_enabled(ok)
 
-    def melde(self, text, gut=False):
+    def melde(self, text, gut=False, ansagen=False):
         self.status.set_text(text)
         ctx = self.status.get_style_context()
         (ctx.add_class if gut else ctx.remove_class)("status-gut")
+        if ansagen and text:
+            # Ein Label, das sich ändert, liest ein Vorleseprogramm nicht von
+            # selbst vor; diese Ansage tut es (ATK ≥ 2.50, sonst still).
+            try:
+                self.status.get_accessible().notify(text, Atk.Live.POLITE)
+            except (AttributeError, TypeError, GLib.Error):
+                pass
 
     # ------------------------------------------------------ Rückgängig, Löschen
     def _merke_fuer_zurueck(self, text, im_eimer=False):
@@ -332,6 +359,10 @@ class Hauptfenster(Gtk.ApplicationWindow):
             self.melde("Die Einstellungen ließen sich nicht speichern: %s" % fehler)
 
     def pruefen(self):
+        """Prüft ohne KI und ohne Internet; jeder Fund wird eine Karte."""
+        self.pruefen_lokal()
+
+    def pruefen_lokal(self):
         self.ki_liste = None
         self.funde.leeren()
         text = self.feld.get_text()
@@ -412,7 +443,7 @@ class Hauptfenster(Gtk.ApplicationWindow):
             self._zeige_ki_liste()
         else:
             gruen = list(self.gruen)
-            self.pruefen()
+            self.pruefen_lokal()
             self.gruen = gruen
 
     def _zeige_ki_liste(self):
@@ -547,6 +578,19 @@ class Hauptfenster(Gtk.ApplicationWindow):
         self._ki_starten(ki.baue_korrektur(self.werte, zettel), "Die KI liest deinen Text … einen Moment.",
                          None, lambda a, preis: self._ersetze_durch_ki(a, wort + preis))
 
+    def _uebersetzen_los(self, sprache):
+        if self.einstellungsseite:
+            return
+        if not ki.ki_bereit(self.werte):
+            self.melde("Übersetzen braucht einen API-Schlüssel (oder Ollama) — unter Einstellungen.")
+            return
+        if self._beschaeftigt:
+            return
+        if not self.feld.get_text().strip():
+            self.melde("Es steht noch kein Text da.")
+            return
+        self._ki_uebersetzen(None, sprache)
+
     def _ki_uebersetzen(self, _k, sprache):
         self.werte["sprache"] = sprache
         self._werte_sichern()
@@ -655,6 +699,106 @@ class Hauptfenster(Gtk.ApplicationWindow):
                     GLib.idle_add(self.melde, "Vorlesen ging nicht.")
         threading.Thread(target=lauf, daemon=True, name="vorlesen").start()
 
+    # ------------------------------------------------------------------ Diktieren
+    # Ein Klick (oder Strg+D, Alt+T, Menü Bearbeiten): Mikrofon an, der Text
+    # erscheint nach jeder Sprechpause am Zeiger. Nochmal oder Esc: aus. Fehlt
+    # die Erkennung, bietet die App an, sie selbst einzurichten.
+    _DIKTAT_TIPP = "Diktieren — einmal klicken, sprechen, der Text erscheint (Strg+D). Esc beendet."
+
+    def _diktat_knopf(self, an):
+        """Stellt den Umschalter, ohne dass sein Klick-Rückruf noch einmal läuft."""
+        self.b_diktat.handler_block(self._diktat_klick)
+        self.b_diktat.set_active(an)
+        self.b_diktat.handler_unblock(self._diktat_klick)
+        self.b_diktat.set_label("Dik_tieren: an" if an else "Dik_tieren")
+        self.b_diktat.set_use_underline(True)
+
+    def _diktat_umschalten(self, *_):
+        if self._diktat in ("ende", "einrichten"):
+            self._diktat_knopf(self._diktat == "ende")
+            return
+        if self._diktat == "aufnahme":
+            self._diktat = "ende"
+            self.b_diktat.set_sensitive(False)
+            self.melde("Ich schreibe den Rest auf …", ansagen=True)
+            diktat.beenden()
+            return
+        if not diktat.eingerichtet():
+            self._diktat_knopf(False)
+            self._diktat_einrichten_fragen()
+            return
+        vorlesen.vorlesen_beenden()          # sonst nähme das Mikrofon die Stimme auf
+        fehler = diktat.starten(
+            lambda t, fest: GLib.idle_add(self._diktat_text, t, fest),
+            lambda f: GLib.idle_add(self.melde, f, False, True),
+            lambda: GLib.idle_add(self._diktat_aus))
+        if fehler:
+            self._diktat_knopf(False)
+            self.melde(fehler, ansagen=True)
+            return
+        self._diktat = "aufnahme"
+        self._diktat_knopf(True)
+        self.melde("Ich höre zu. Sprich los. Zum Beenden Strg+D oder Escape.", ansagen=True)
+        self.feld.fokus()
+
+    def _diktat_text(self, text, fest):
+        self._vergiss_zurueck()
+        self.feld.diktat_zeigen(text, fest)    # löst „getippt“ aus: Speichern, Zähler, Knöpfe
+        return False
+
+    def _diktat_aus(self):
+        self._diktat = None
+        self.feld.diktat_abschliessen()
+        self._diktat_knopf(False)
+        self.b_diktat.set_sensitive(True)
+        if self.status.get_text().startswith(("Ich höre", "Ich schreibe")):
+            self.melde("Diktat beendet. Mit „Prüfen“ geht es weiter.", gut=True, ansagen=True)
+        self.feld.fokus()
+        return False
+
+    def _diktat_einrichten_fragen(self):
+        if not diktat.hat_mikro_programm():
+            self.melde("Diktieren braucht ein Aufnahmeprogramm: sudo apt install pulseaudio-utils", ansagen=True)
+            return
+        skript = diktat.einrichtungsskript()
+        if not skript:
+            self.melde("Diktieren ist noch nicht eingerichtet (diktat-einrichten.sh fehlt).")
+            return
+        d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+                              buttons=Gtk.ButtonsType.NONE, text="Diktieren einrichten?")
+        d.format_secondary_text(
+            "Dafür lädt die Schreibhilfe einmalig ein Sprachmodell aus dem Internet "
+            "(etwa 600 MB) und legt es unter ~/.local/share/schreibhilfe/diktat ab. "
+            "Danach läuft das Diktieren ganz offline auf diesem Rechner.")
+        d.add_button("_Nicht jetzt", Gtk.ResponseType.CANCEL)
+        d.add_button("_Einrichten", Gtk.ResponseType.ACCEPT)
+        d.set_default_response(Gtk.ResponseType.ACCEPT)      # Eingabetaste genügt
+        antwort = d.run()
+        d.destroy()
+        if antwort != Gtk.ResponseType.ACCEPT:
+            return
+        self._diktat = "einrichten"
+        self.b_diktat.set_sensitive(False)
+        self.melde("Diktieren wird eingerichtet. Das dauert einige Minuten.", ansagen=True)
+
+        def lauf():
+            try:
+                r = subprocess.run(["bash", skript], capture_output=True, text=True, timeout=3600)
+                fehler = None if r.returncode == 0 else (r.stderr.strip().splitlines() or ["Fehler"])[-1]
+            except (OSError, subprocess.SubprocessError) as e:
+                fehler = str(e)
+            GLib.idle_add(self._diktat_eingerichtet, fehler)
+        threading.Thread(target=lauf, daemon=True, name="diktat-einrichten").start()
+
+    def _diktat_eingerichtet(self, fehler):
+        self._diktat = None
+        self.b_diktat.set_sensitive(True)
+        if fehler:
+            self.melde("Einrichten ging nicht: %s" % fehler, ansagen=True)
+        else:
+            self.melde("Diktieren ist bereit. Strg+D drücken und losreden.", gut=True, ansagen=True)
+        return False
+
     def _probe(self):
         threading.Thread(target=lambda: vorlesen.vorlesen(
             "So klingt die Stimme. Wir haben das Wort richtig geschrieben.",
@@ -688,6 +832,9 @@ class Hauptfenster(Gtk.ApplicationWindow):
         self.feld.fokus()
 
     def _taste(self, _w, ereignis):
+        if ereignis.keyval == Gdk.KEY_Escape and self._diktat == "aufnahme" and not self.einstellungsseite:
+            self._diktat_umschalten()
+            return True
         if ereignis.keyval == Gdk.KEY_Escape and self.einstellungsseite:
             self.einstellungsseite.emit("fertig", False)
             return True
@@ -748,6 +895,7 @@ class Hauptfenster(Gtk.ApplicationWindow):
             pass
 
     def _beim_schliessen(self, *_):
+        diktat.abbrechen()
         vorlesen_ende = threading.Thread(target=vorlesen.vorlesen_beenden, daemon=True)
         vorlesen_ende.start()
         self._text_speichern()

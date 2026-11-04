@@ -105,6 +105,51 @@ class Schreibfeld(Gtk.Overlay):
             self._intern -= 1
         self.platzhalter.set_visible(not self.get_text())
 
+    _dmarke = None      # Anfang des Diktats, das gerade wächst
+    _dlaenge = 0
+    _dvorn = ""
+
+    def diktat_zeigen(self, text, fest=False):
+        """Zeigt Diktiertes am Zeiger, wie getippt (löst 'getippt' aus).
+
+        Ein Zwischenstand (fest=False) ersetzt den vorigen Zwischenstand an
+        derselben Stelle; so wächst der Text beim Sprechen. Mit fest=True ist
+        der Abschnitt endgültig und der nächste beginnt dahinter. Davor kommt
+        ein Leerzeichen, wenn das Wort davor nicht schon eines hat; eine Auswahl
+        wird ersetzt, wie beim Tippen."""
+        puffer = self.puffer
+        puffer.begin_user_action()
+        if self._dmarke is None:
+            puffer.delete_selection(True, True)
+            zeiger = puffer.get_iter_at_mark(puffer.get_insert())
+            self._dvorn = ""
+            if not zeiger.is_start():
+                davor = puffer.get_text(puffer.get_iter_at_offset(zeiger.get_offset() - 1), zeiger, True)
+                if not davor.isspace():
+                    self._dvorn = " "
+            self._dmarke = puffer.create_mark(None, zeiger, True)    # bleibt links vom Text
+            self._dlaenge = 0
+        anfang = puffer.get_iter_at_mark(self._dmarke)
+        ende = anfang.copy()
+        ende.forward_chars(self._dlaenge)
+        puffer.delete(anfang, ende)
+        neu = (self._dvorn + text) if text else ""
+        puffer.insert(puffer.get_iter_at_mark(self._dmarke), neu)
+        self._dlaenge = len(neu)
+        ende = puffer.get_iter_at_mark(self._dmarke)
+        ende.forward_chars(self._dlaenge)
+        puffer.place_cursor(ende)
+        puffer.end_user_action()
+        if fest:
+            self.diktat_abschliessen()
+        self.ansicht.scroll_to_mark(puffer.get_insert(), 0.1, False, 0, 0)
+
+    def diktat_abschliessen(self):
+        """Was als Zwischenstand dasteht, bleibt stehen; nur die Marke fällt weg."""
+        if self._dmarke is not None:
+            self.puffer.delete_mark(self._dmarke)
+            self._dmarke = None
+
     def fokus(self):
         self.ansicht.grab_focus()
 

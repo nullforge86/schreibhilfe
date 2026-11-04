@@ -87,7 +87,13 @@ class FundeListe(Gtk.ScrolledWindow):
         karte.pack_start(inhalt, True, True, 0)
 
         if karte.aenderbar:
-            knopf = Gtk.Button.new_with_mnemonic("_Nehmen" if art == "vorschlag" else "_Ändern")
+            # Ohne Alt-Buchstabe: Jede Karte hätte denselben. Dafür trägt der Knopf
+            # für Vorleseprogramme den ganzen Fund im Namen.
+            knopf = Gtk.Button.new_with_label("Nehmen" if art == "vorschlag" else "Ändern")
+            beschreibung = ("%s → %s" % (kuerze(fund.get("alt", ""), 40), kuerze(fund.get("neu", ""), 40))
+                            if art != "hinweis" else "")
+            knopf.get_accessible().set_name(("Nehmen: " if art == "vorschlag" else "Ändern: ") + beschreibung)
+            knopf.set_tooltip_text(beschreibung)
             knopf.set_image(Gtk.Image.new_from_icon_name("object-select-symbolic", Gtk.IconSize.BUTTON))
             knopf.set_always_show_image(True)
             knopf.set_valign(Gtk.Align.CENTER)

@@ -75,6 +75,13 @@ PIPER_ORT = (DATEN_ORDNER / "piper"
              if (DATEN_ORDNER / "piper").is_dir() or not _PIPER_ALT.is_dir()
              else _PIPER_ALT)
 
+# Diktieren (Spracherkennung, knapp 1 GB) liegt immer im XDG-Datenordner, auch
+# beim Start aus dem Arbeitsbaum — so landet es nie im Repo, und
+# diktat-einrichten.sh (das ebenfalls dorthin installiert) und die App finden
+# dieselbe Stelle. Die Tests lenken über SCHREIBHILFE_BENUTZER um.
+DIKTAT_ORT = (DATEN_ORDNER / "diktat" if _UMGELENKT
+              else _xdg("XDG_DATA_HOME", ".local/share") / APP_NAME / "diktat")
+
 
 def uebernehme_alte_daten():
     """Holt beim ersten Start, was frühere Fassungen an anderer Stelle abgelegt

@@ -9,4 +9,5 @@ resources/schreibhilfe.css opt/stevie-empire/schreibhilfe/resources/
 resources/schreibhilfe.png opt/stevie-empire/schreibhilfe/resources/
 resources/schreibhilfe.svg opt/stevie-empire/schreibhilfe/resources/
 packaging/schreibhilfe     opt/stevie-empire/schreibhilfe/bin/
+diktat-einrichten.sh      opt/stevie-empire/schreibhilfe/bin/
 packaging/stevie-schreibhilfe.desktop usr/share/applications/

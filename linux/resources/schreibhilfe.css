@@ -22,3 +22,13 @@
 .status-gut     { color: #1e8e3e; font-weight: bold; }
 .kasten-titel   { font-weight: bold; }
 .schriftprobe   { padding: 6px 0; }
+
+/* Barrierefreiheit: Der Fokus ist immer sichtbar, Ziele sind groß genug,
+   und die gewählte Empfänger-Stufe erkennt man nicht nur an der Farbe. */
+button:focus, entry:focus, combobox:focus, radiobutton:focus, notebook tab:focus {
+  outline: 2px solid #5b8def;
+  outline-offset: 1px;
+}
+button, entry, combobox button { min-height: 22px; padding-top: 2px; padding-bottom: 2px; }
+.empfaenger:checked { font-weight: bold; }
+.empfaenger:checked label { text-decoration: underline; }
