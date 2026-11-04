@@ -140,8 +140,8 @@ class Hauptfenster(Gtk.ApplicationWindow):
         haupt.pack_start(self.feld, True, True, 0)
         # Diktieren: großer, runder Umschalter unten rechts IM Textfeld — ein
         # fester Ort, groß genug zum Treffen. Der Zustand steht nicht nur in der
-        # Farbe: Mikrofon = bereit, Stopp-Quadrat = Aufnahme läuft; dazu meldet
-        # ein Vorleseprogramm „gedrückt“. Tastatur: Strg+D oder Menü Bearbeiten.
+        # Farbe: grau = aus, rot = Aufnahme läuft; dazu meldet ein
+        # Vorleseprogramm „gedrückt“. Tastatur: Strg+D oder Menü Bearbeiten.
         self.b_diktat = Gtk.ToggleButton()
         self.b_diktat.set_image(Gtk.Image.new_from_icon_name("audio-input-microphone-symbolic", Gtk.IconSize.LARGE_TOOLBAR))
         self.b_diktat.get_style_context().add_class("diktat-knopf")
@@ -712,9 +712,6 @@ class Hauptfenster(Gtk.ApplicationWindow):
         self.b_diktat.handler_block(self._diktat_klick)
         self.b_diktat.set_active(an)
         self.b_diktat.handler_unblock(self._diktat_klick)
-        self.b_diktat.set_image(Gtk.Image.new_from_icon_name(
-            "media-playback-stop-symbolic" if an else "audio-input-microphone-symbolic",
-            Gtk.IconSize.LARGE_TOOLBAR))
         self.b_diktat.set_tooltip_text("Diktat beenden (Strg+D oder Esc)" if an else self._DIKTAT_TIPP)
 
     def _diktat_umschalten(self, *_):
