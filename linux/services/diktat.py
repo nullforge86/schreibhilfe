@@ -37,10 +37,15 @@ LAEUFT = {"mikro": None, "erkenner": None}
 
 def mikro_befehl(programme=shutil.which):
     """Der Befehl, der das Mikrofon als rohen Ton auf stdout schreibt — oder None."""
+    # Kleiner Puffer ist entscheidend: Ohne --latency-msec sammelt parecord
+    # ~2 s Ton und liefert ihn erst dann auf einen Schlag — der Text stockte,
+    # statt beim Sprechen zu wachsen. Mit 40 ms kommt alle 40 ms ein Stück.
     if programme("parecord"):
-        return ["parecord", "--raw", "--rate=16000", "--channels=1", "--format=s16le"]
+        return ["parecord", "--raw", "--rate=16000", "--channels=1", "--format=s16le",
+                "--latency-msec=40"]
     if programme("arecord"):
-        return ["arecord", "-q", "-f", "S16_LE", "-r", "16000", "-c", "1", "-t", "raw"]
+        return ["arecord", "-q", "-f", "S16_LE", "-r", "16000", "-c", "1", "-t", "raw",
+                "--buffer-time=200000", "--period-time=50000"]
     return None
 
 
