@@ -81,8 +81,8 @@ def laeuft():
 
 def starten(bei_text, bei_fehler, bei_ende):
     """Mikrofon an. Die drei Rückrufe kommen aus einem Hintergrundfaden:
-    bei_text(str, fest) für jeden Zwischenstand (fest=False, wird ersetzt) und
-    jeden fertigen Abschnitt (fest=True), bei_fehler(str), bei_ende() wenn
+    bei_text(str, fest, nr) für jeden Zwischenstand (fest=False, wird ersetzt)
+    und jeden fertigen Abschnitt (fest=True) mit der Nummer des Sprechabschnitts, bei_fehler(str), bei_ende() wenn
     alles fertig ist. Gibt None zurück — oder einen Fehlertext."""
     if laeuft():
         return None
@@ -111,10 +111,11 @@ def starten(bei_text, bei_fehler, bei_ende):
                 nachricht = json.loads(zeile)
             except ValueError:
                 continue
+            nr = nachricht.get("nr", 0)
             if "text" in nachricht:
-                bei_text(nachricht["text"], True)
+                bei_text(nachricht["text"], True, nr)
             elif nachricht.get("vorlaeufig"):
-                bei_text(nachricht["vorlaeufig"], False)
+                bei_text(nachricht["vorlaeufig"], False, nr)
             elif nachricht.get("fehler"):
                 gemeldet = True
                 bei_fehler(nachricht["fehler"])

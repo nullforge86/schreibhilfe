@@ -1,19 +1,20 @@
-# -*- coding: utf-8 -*-
 """Hilfsprogramm: Sprache vom Mikrofon laufend in Text verwandeln.
 
 Aufruf:  python diktat_lauf.py <modellordner> <modellname> [sprache]
 
-Liest rohen Ton (16 kHz, 16 Bit, mono) von stdin und schreibt JSON-Zeilen:
-  {"vorlaeufig": "…"}  der Text bis jetzt, etwa jede Sekunde, noch ersetzbar
-  {"text": "…"}        der Abschnitt ist zu Ende (Sprechpause), endgültig
+Liest rohen Ton (16 kHz, 16 Bit, mono) von stdin und schreibt JSON-Zeilen.
+Jeder Sprechabschnitt (zwischen zwei Pausen) hat eine laufende Nummer "nr":
+  {"vorlaeufig": "…", "nr": 3}  Echtzeit-Erkennung (Vosk): Wort für Wort, noch
+                                ungenau, ohne Satzzeichen — wird ersetzt
+  {"text": "…", "nr": 3}        nach der Pause die sorgfältige Fassung
+                                (faster-whisper) — endgültig; leer = verwerfen
   {"bereit": true}  ·  {"fehler": "…"}
-So erscheinen die Wörter schon beim Sprechen; nach der Pause wird der Text
-noch einmal sorgfältiger erkannt. Bei EOF wird der letzte Abschnitt fertig erkannt.
+Whisper rechnet immer ein 30-Sekunden-Fenster und braucht dafür knapp 2 s; für
+flüssigen Text beim Sprechen taugt es nicht. Vosk ist leicht und liefert jedes
+Wort sofort. Fehlt das Vosk-Modell, gibt es nur die endgültigen Abschnitte.
 
-Läuft als eigener Prozess, nie im Fenster: Das Modell braucht Speicher, und die
-Bibliothek soll in einem eigenen Python-Ordner (venv) leben dürfen. Es wird
-NIE aus dem Netz geladen (local_files_only) — das Holen des Modells erledigt
-ausdrücklich diktat-einrichten.sh.
+Läuft als eigener Prozess, nie im Fenster. Es wird NIE aus dem Netz geladen —
+das Holen der Modelle erledigt ausdrücklich diktat-einrichten.sh.
 """
 
 import array
@@ -30,8 +31,8 @@ RAHMEN = 480                 # 30 ms
 STILLE_RAHMEN = 23           # ~0,7 s Pause beendet einen Abschnitt
 MAX_RAHMEN = 660             # spätestens nach ~20 s
 MIN_SPRACH_RAHMEN = 8        # kürzer als ~0,25 s ist Klicken oder Husten
-ZWISCHEN_RAHMEN = 20        # alle ~0,6 s ein Zwischenstand
 VORLAUF = 10                 # 0,3 s davor mitnehmen, damit kein Wortanfang fehlt
+VOSK_MODELL = "vosk-model-small-de-0.15"
 
 
 def _pegel(rahmen):
@@ -42,48 +43,75 @@ def _pegel(rahmen):
     return math.sqrt(sum(w * w for w in werte) / len(werte))
 
 
-def segmente(bloecke):
-    """Zerschneidet einen Tonstrom in gesprochene Abschnitte.
+class Zerschneider:
+    """Zerschneidet einen Tonstrom an Sprechpausen.
 
-    Liefert ("zwischen", bytes) alle ~0,6 s während gesprochen wird und
-    ("fertig", bytes), wenn der Abschnitt endet.
-
+    push(block) und ende() liefern Ereignisse: ("fertig", bytes) für einen
+    Abschnitt mit Sprache, ("verworfen", None) für Geräusch ohne Sprache.
     Einfache Pegelerkennung mit mitlaufendem Grundrauschen: leise Räume und
     laute Lüfter brauchen keine Einstellung."""
-    rest = b""
-    grund = 200.0
-    vor = collections.deque(maxlen=VORLAUF)
-    abschnitt, im, stille, sprache = [], False, 0, 0
-    for block in bloecke:
-        rest += block
-        while len(rest) >= RAHMEN * 2:
-            rahmen, rest = rest[:RAHMEN * 2], rest[RAHMEN * 2:]
+
+    def __init__(self):
+        self.rest = b""
+        self.grund = 200.0
+        self.vor = collections.deque(maxlen=VORLAUF)
+        self.im = False                   # läuft gerade ein Abschnitt?
+        self._neu()
+
+    def _neu(self):
+        self.abschnitt, self.stille, self.sprache = [], 0, 0
+
+    def push(self, block):
+        self.rest += block
+        while len(self.rest) >= RAHMEN * 2:
+            rahmen, self.rest = self.rest[:RAHMEN * 2], self.rest[RAHMEN * 2:]
             p = _pegel(rahmen)
-            laut = p > max(250.0, grund * 3)
+            laut = p > max(250.0, self.grund * 3)
             if not laut:
-                grund += (p - grund) * (0.5 if p < grund else 0.02)
-            if not im:
+                self.grund += (p - self.grund) * (0.5 if p < self.grund else 0.02)
+            if not self.im:
                 if laut:
-                    im, abschnitt, stille, sprache = True, list(vor) + [rahmen], 0, 1
+                    self.im = True
+                    self.abschnitt, self.stille, self.sprache = list(self.vor) + [rahmen], 0, 1
                 else:
-                    vor.append(rahmen)
+                    self.vor.append(rahmen)
                 continue
-            abschnitt.append(rahmen)
-            stille, sprache = (0, sprache + 1) if laut else (stille + 1, sprache)
-            if stille >= STILLE_RAHMEN or len(abschnitt) >= MAX_RAHMEN:
-                if sprache >= MIN_SPRACH_RAHMEN:
-                    yield "fertig", b"".join(abschnitt)
-                im, abschnitt = False, []
-                vor.clear()
-            elif sprache >= MIN_SPRACH_RAHMEN and len(abschnitt) % ZWISCHEN_RAHMEN == 0:
-                yield "zwischen", b"".join(abschnitt)
-    if im and sprache >= MIN_SPRACH_RAHMEN:
-        yield "fertig", b"".join(abschnitt)
+            self.abschnitt.append(rahmen)
+            if laut:
+                self.stille, self.sprache = 0, self.sprache + 1
+            else:
+                self.stille += 1
+            if self.stille >= STILLE_RAHMEN or len(self.abschnitt) >= MAX_RAHMEN:
+                yield self._schliessen()
+
+    def _schliessen(self):
+        ereignis = (("fertig", b"".join(self.abschnitt)) if self.sprache >= MIN_SPRACH_RAHMEN
+                    else ("verworfen", None))
+        self.im = False
+        self.vor.clear()
+        self._neu()
+        return ereignis
+
+    def ende(self):
+        if self.im:
+            yield self._schliessen()
+
+
+def segmente(bloecke):
+    """Alle Ereignisse eines Tonstroms (für Tests und einfache Aufrufe)."""
+    z = Zerschneider()
+    for block in bloecke:
+        yield from z.push(block)
+    yield from z.ende()
+
+
+_SCHREIBSPERRE = threading.Lock()
 
 
 def _melde(**inhalt):
-    sys.stdout.write(json.dumps(inhalt, ensure_ascii=False) + "\n")
-    sys.stdout.flush()
+    with _SCHREIBSPERRE:
+        sys.stdout.write(json.dumps(inhalt, ensure_ascii=False) + "\n")
+        sys.stdout.flush()
 
 
 def main(argv):
@@ -93,7 +121,7 @@ def main(argv):
     ordner, name = argv[1:3]
     sprache = argv[3] if len(argv) > 3 else "de"
 
-    # Der Ton wird sofort gelesen, auch während das Modell noch lädt —
+    # Der Ton wird sofort gelesen, auch während die Modelle laden —
     # sonst ginge der Anfang des Gesprochenen verloren.
     warteschlange = queue.Queue()
 
@@ -105,13 +133,6 @@ def main(argv):
                 return
     threading.Thread(target=lesen, daemon=True).start()
 
-    def strom():
-        while True:
-            block = warteschlange.get()
-            if not block:
-                return
-            yield block
-
     try:
         import numpy
         from faster_whisper import WhisperModel
@@ -119,27 +140,72 @@ def main(argv):
         _melde(fehler="faster-whisper ist nicht eingerichtet.")
         return 3
     try:
-        modell = WhisperModel(name, device="cpu", compute_type="int8",
+        modell = WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=4,
                               download_root=ordner, local_files_only=True)
     except Exception as fehler:                               # noqa: BLE001
         _melde(fehler="Das Sprachmodell fehlt oder ist unlesbar (%s)." % fehler)
         return 4
+
+    # Echtzeit-Erkennung, falls eingerichtet; sonst nur die endgültigen Abschnitte.
+    echtzeit = None
+    vosk_ordner = os.path.join(os.path.dirname(os.path.abspath(ordner)), VOSK_MODELL)
+    if os.path.isdir(vosk_ordner):
+        try:
+            import vosk
+            vosk.SetLogLevel(-1)
+            echtzeit = vosk.KaldiRecognizer(vosk.Model(vosk_ordner), RATE)
+        except Exception:                                     # noqa: BLE001
+            echtzeit = None
+
+    # Whisper arbeitet in eigenem Faden: Während es einen Abschnitt sorgfältig
+    # erkennt, läuft die Echtzeit-Erkennung des nächsten ungestört weiter.
+    auftraege = queue.Queue()
+
+    def sorgfaeltig():
+        while True:
+            auftrag = auftraege.get()
+            if auftrag is None:
+                return
+            nr, ton = auftrag
+            text = ""
+            if ton:
+                audio = numpy.frombuffer(ton, dtype=numpy.int16).astype(numpy.float32) / 32768.0
+                stuecke, _info = modell.transcribe(audio, language=sprache, beam_size=5,
+                                                   condition_on_previous_text=False)
+                text = " ".join(s.text.strip() for s in stuecke if s.no_speech_prob < 0.6).strip()
+            _melde(text=text, nr=nr)      # leer: die vorläufige Anzeige wieder entfernen
+    arbeiter = threading.Thread(target=sorgfaeltig, daemon=True)
+    arbeiter.start()
     _melde(bereit=True)
 
-    for art, ton in segmente(strom()):
-        # Ein Zwischenstand, der schon überholt ist (während der letzten
-        # Erkennung kam mehr Ton), wird übersprungen — sonst hinkt der Text hinterher.
-        if art == "zwischen" and not warteschlange.empty():
-            continue
-        audio = numpy.frombuffer(ton, dtype=numpy.int16).astype(numpy.float32) / 32768.0
-        stuecke, _info = modell.transcribe(audio, language=sprache,
-                                           beam_size=5 if art == "fertig" else 1,
-                                           condition_on_previous_text=False)
-        text = " ".join(s.text.strip() for s in stuecke if s.no_speech_prob < 0.6).strip()
-        if art == "fertig":
-            _melde(text=text)          # auch leer: ersetzt den Zwischenstand durch nichts
-        elif text:
-            _melde(vorlaeufig=text)
+    zerschneider, nr, zuletzt = Zerschneider(), 1, ""
+
+    def abschnitt_zu(ereignis):
+        nonlocal nr, zuletzt
+        art, ton = ereignis
+        auftraege.put((nr, ton if art == "fertig" else None))
+        nr += 1
+        zuletzt = ""
+        if echtzeit:
+            echtzeit.Reset()
+
+    while True:
+        block = warteschlange.get()
+        if not block:
+            break
+        if echtzeit:
+            echtzeit.AcceptWaveform(block)
+        for ereignis in zerschneider.push(block):
+            abschnitt_zu(ereignis)
+        if echtzeit and zerschneider.im:
+            teil = json.loads(echtzeit.PartialResult()).get("partial", "").strip()
+            if teil and teil != zuletzt:
+                zuletzt = teil
+                _melde(vorlaeufig=teil, nr=nr)
+    for ereignis in zerschneider.ende():
+        abschnitt_zu(ereignis)
+    auftraege.put(None)
+    arbeiter.join()
     return 0
 
 

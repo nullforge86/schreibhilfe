@@ -730,7 +730,7 @@ class Hauptfenster(Gtk.ApplicationWindow):
             return
         vorlesen.vorlesen_beenden()          # sonst nähme das Mikrofon die Stimme auf
         fehler = diktat.starten(
-            lambda t, fest: GLib.idle_add(self._diktat_text, t, fest),
+            lambda t, fest, nr: GLib.idle_add(self._diktat_text, t, fest, nr),
             lambda f: GLib.idle_add(self.melde, f, False, True),
             lambda: GLib.idle_add(self._diktat_aus))
         if fehler:
@@ -742,9 +742,9 @@ class Hauptfenster(Gtk.ApplicationWindow):
         self.melde("Ich höre zu. Sprich los. Zum Beenden Strg+D oder Escape.", ansagen=True)
         self.feld.fokus()
 
-    def _diktat_text(self, text, fest):
+    def _diktat_text(self, text, fest, nr):
         self._vergiss_zurueck()
-        self.feld.diktat_zeigen(text, fest)    # löst „getippt“ aus: Speichern, Zähler, Knöpfe
+        self.feld.diktat_zeigen(text, fest, nr)    # löst „getippt“ aus: Speichern, Zähler, Knöpfe
         return False
 
     def _diktat_aus(self):
@@ -768,8 +768,8 @@ class Hauptfenster(Gtk.ApplicationWindow):
         d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
                               buttons=Gtk.ButtonsType.NONE, text="Diktieren einrichten?")
         d.format_secondary_text(
-            "Dafür lädt die Schreibhilfe einmalig ein Sprachmodell aus dem Internet "
-            "(etwa 600 MB) und legt es unter ~/.local/share/schreibhilfe/diktat ab. "
+            "Dafür lädt die Schreibhilfe einmalig Sprachmodelle aus dem Internet "
+            "(etwa 650 MB) und legt es unter ~/.local/share/schreibhilfe/diktat ab. "
             "Danach läuft das Diktieren ganz offline auf diesem Rechner.")
         d.add_button("_Nicht jetzt", Gtk.ResponseType.CANCEL)
         d.add_button("_Einrichten", Gtk.ResponseType.ACCEPT)

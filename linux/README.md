@@ -165,7 +165,7 @@ Installieren, Starten und Entfernen des Pakets.
 | „Schreibhilfe braucht GTK 3 für Python“ | `sudo apt install python3-gi gir1.2-gtk-3.0` |
 | `python3 linux/main.py` scheitert an GTK, obwohl installiert | ein aktives venv ohne PyGObject — `deactivate` oder `/usr/bin/python3` nehmen; der Paket-Starter nutzt immer `/usr/bin/python3` |
 | Zwei „Schreibhilfe“ im Menü | `./linux/install.sh --weg` (Eintrag aus dem Projektordner entfernen) |
-| Kein Mikrofon-Knopf | `sudo apt install pulseaudio-utils` (Aufnahmeprogramm). Beim ersten Klick fragt die App, ob sie das Diktieren einrichten darf (lädt einmalig ~600 MB nach `~/.local/share/schreibhilfe/diktat`); von Hand: `./linux/diktat-einrichten.sh [--modell base\|medium]`, dazu `SCHREIBHILFE_DIKTAT_MODELL` setzen |
+| Kein Mikrofon-Knopf | `sudo apt install pulseaudio-utils` (Aufnahmeprogramm). Beim ersten Klick fragt die App, ob sie das Diktieren einrichten darf (lädt einmalig ~650 MB nach `~/.local/share/schreibhilfe/diktat`); von Hand: `./linux/diktat-einrichten.sh [--modell base\|medium]`, dazu `SCHREIBHILFE_DIKTAT_MODELL` setzen |
 | Vorlesen grau | `sudo apt install speech-dispatcher`, oder Piper mit `./stimme-holen.sh` |
 | KI-Knöpfe grau | Schlüssel oder Ollama-Modell in den Einstellungen eintragen |
 | `build-deb.sh`: „Es fehlt: …“ | `sudo apt install build-essential dpkg-dev debhelper librsvg2-bin python3` |

@@ -3,7 +3,7 @@ stevie-schreibhilfe (1.0.9) unstable; urgency=medium
   * Diktieren: Mikrofon-Knopf unten rechts im Textfeld (oder Strg+D) anklicken und sprechen — der Text
     wächst beim Sprechen Wort für Wort am Zeiger, ein zweiter Klick beendet.
     Offline mit faster-whisper; fehlt es, richtet die App es nach Rückfrage
-    selbst ein (diktat-einrichten.sh, einmalig ~600 MB).
+    selbst ein (diktat-einrichten.sh, einmalig ~650 MB).
 
  -- Kay Siebke <258322733+kaysiebke-cell@users.noreply.github.com>  Wed, 04 Nov 2026 16:00:00 +0100
 

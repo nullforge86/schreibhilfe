@@ -113,50 +113,64 @@ class Schreibfeld(Gtk.Overlay):
         knopf.set_margin_bottom(10)
         self.add_overlay(knopf)
 
-    _dmarke = None      # Anfang des Diktats, das gerade wächst
-    _dlaenge = 0
-    _dvorn = ""
+    _dteile = None      # Sprechabschnitte, die gerade noch wachsen (in Reihenfolge)
 
-    def diktat_zeigen(self, text, fest=False):
+    def diktat_zeigen(self, text, fest, nr):
         """Zeigt Diktiertes am Zeiger, wie getippt (löst 'getippt' aus).
 
-        Ein Zwischenstand (fest=False) ersetzt den vorigen Zwischenstand an
-        derselben Stelle; so wächst der Text beim Sprechen. Mit fest=True ist
-        der Abschnitt endgültig und der nächste beginnt dahinter. Davor kommt
-        ein Leerzeichen, wenn das Wort davor nicht schon eines hat; eine Auswahl
-        wird ersetzt, wie beim Tippen."""
+        Jeder Sprechabschnitt (nr) hat seine Stelle im Text. Ein Zwischenstand
+        (fest=False) ersetzt den vorigen desselben Abschnitts; mit fest=True ist
+        der Abschnitt endgültig (leer = wieder entfernen). Der nächste Abschnitt
+        kann schon wachsen, während der vorige noch auf seine endgültige Fassung
+        wartet. Davor kommt ein Leerzeichen, wenn das Wort davor nicht schon
+        eines hat; eine Auswahl wird ersetzt, wie beim Tippen."""
         puffer = self.puffer
+        if self._dteile is None:
+            self._dteile = []
+        teil = next((t for t in self._dteile if t["nr"] == nr), None)
         puffer.begin_user_action()
-        if self._dmarke is None:
-            puffer.delete_selection(True, True)
-            zeiger = puffer.get_iter_at_mark(puffer.get_insert())
-            self._dvorn = ""
-            if not zeiger.is_start():
-                davor = puffer.get_text(puffer.get_iter_at_offset(zeiger.get_offset() - 1), zeiger, True)
-                if not davor.isspace():
-                    self._dvorn = " "
-            self._dmarke = puffer.create_mark(None, zeiger, True)    # bleibt links vom Text
-            self._dlaenge = 0
-        anfang = puffer.get_iter_at_mark(self._dmarke)
+        if teil is None:
+            if self._dteile:
+                letzter = self._dteile[-1]
+                stelle = puffer.get_iter_at_mark(letzter["marke"])
+                stelle.forward_chars(letzter["laenge"])
+                vorn = " "
+            else:
+                puffer.delete_selection(True, True)
+                stelle = puffer.get_iter_at_mark(puffer.get_insert())
+                vorn = ""
+                if not stelle.is_start():
+                    davor = puffer.get_text(puffer.get_iter_at_offset(stelle.get_offset() - 1), stelle, True)
+                    if not davor.isspace():
+                        vorn = " "
+            teil = {"nr": nr, "marke": puffer.create_mark(None, stelle, True), "laenge": 0, "vorn": vorn}
+            self._dteile.append(teil)
+        anfang = puffer.get_iter_at_mark(teil["marke"])
         ende = anfang.copy()
-        ende.forward_chars(self._dlaenge)
+        ende.forward_chars(teil["laenge"])
         puffer.delete(anfang, ende)
-        neu = (self._dvorn + text) if text else ""
-        puffer.insert(puffer.get_iter_at_mark(self._dmarke), neu)
-        self._dlaenge = len(neu)
-        ende = puffer.get_iter_at_mark(self._dmarke)
-        ende.forward_chars(self._dlaenge)
-        puffer.place_cursor(ende)
+        neu = (teil["vorn"] + text) if text else ""
+        puffer.insert(puffer.get_iter_at_mark(teil["marke"]), neu)
+        teil["laenge"] = len(neu)
+        # Spätere Abschnitte schließen unmittelbar an: ihre Marken neu setzen.
+        pos = puffer.get_iter_at_mark(teil["marke"])
+        pos.forward_chars(teil["laenge"])
+        i = self._dteile.index(teil)
+        for spaeter in self._dteile[i + 1:]:
+            puffer.move_mark(spaeter["marke"], pos)
+            pos.forward_chars(spaeter["laenge"])
+        puffer.place_cursor(pos)
         puffer.end_user_action()
         if fest:
-            self.diktat_abschliessen()
+            puffer.delete_mark(teil["marke"])
+            self._dteile.remove(teil)
         self.ansicht.scroll_to_mark(puffer.get_insert(), 0.1, False, 0, 0)
 
     def diktat_abschliessen(self):
-        """Was als Zwischenstand dasteht, bleibt stehen; nur die Marke fällt weg."""
-        if self._dmarke is not None:
-            self.puffer.delete_mark(self._dmarke)
-            self._dmarke = None
+        """Was als Zwischenstand dasteht, bleibt stehen; nur die Marken fallen weg."""
+        for teil in self._dteile or []:
+            self.puffer.delete_mark(teil["marke"])
+        self._dteile = []
 
     def fokus(self):
         self.ansicht.grab_focus()
