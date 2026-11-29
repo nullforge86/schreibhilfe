@@ -9,7 +9,8 @@ name: Android-App bauen (APK)
 # Veröffentlicht wird nur aus einem Versions-Tag (v*). Am Download-Link in der
 # README hängt die Fassung, die jemand auf sein Handy lädt, und der Link
 # /releases/latest/download/schreibhilfe.apk zeigt immer auf das neueste
-# Release (siehe APK-HERUNTERLADEN.md und unten beim Schritt „Release").
+# Release (siehe dokumentation/entwicklung/veroeffentlichen.md und unten beim
+# Schritt „Release").
 
 on:
   push:

@@ -7,7 +7,7 @@ Muster, dieselbe Reihenfolge, dieselben Begründungen. Was hier anders
 herauskäme als im Browser, wäre ein Fehler. Einen automatischen Vergleich mit
 app.js gibt es nicht mehr (er lag in der entfernten LibreOffice-Erweiterung,
 aus der diese Datei stammt). Wer hier eine Regel ändert, ändert sie in app.js
-mit, siehe LIESMICH-ORDNER.md.
+mit, siehe dokumentation/README.md.
 
 Den Wortschatz trägt diese Datei nicht selbst. Er steht in linux/daten/regeln.js,
 einer Kopie von online/daten/regeln.js, die auch app.js liest.

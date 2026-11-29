@@ -1,52 +1,64 @@
-# Was liegt wo
+# Projektaufbau
 
-Ein Projekt, drei Wege zum Benutzer, und jeder hat seinen eigenen Ordner:
+Die Schreibhilfe erreicht die Leute auf drei Wegen: als Webseite, als
+Android-App und als Linux-App. Webseite und Android-App sind dieselbe Web-App,
+die Linux-App ist eigenständig in Python geschrieben.
 
-    online/       Handy-Browser und PC-Browser (das, was im Netz steht)
-    android/      der Rahmen um die Web-App, daraus wird die APK
-    linux/        eigenständige App für den PC, ohne Browser
-    fastlane/     Beschreibungen und Bilder für die App-Läden
-    fdroid/       Bauanleitung und Antrag für F-Droid und IzzyOnDroid
-    entwurf/      der Layout-Entwurf als HTML, wird nicht ausgeliefert
-    .github/      die Abläufe, die APK, Debian-Paket und Netz-Seite bauen
+## Ordner
 
-## online/: die Web-App
+```text
+online/                       die Web-App, einzige Quelle für Netz-Seite und APK
+  index.html                  Aufbau der Seite
+  css/style.css               Gestaltung (Papier-Optik, hell und dunkel)
+  js/app.js                   Prüfen, Klangsuche, Wortvorhersage, Vorlesen,
+                              KI, Gedächtnis, Kosten, Teilen, Einstellungen
+  js/systempruefer.js         Brücke zur Rechtschreibprüfung von Android
+  daten/regeln.js             der Wortschatz der Prüfung, die EINE Quelle
+  daten/woerter.txt           355.321 deutsche Wörter: trennen zusammen-
+                              getippte Wörter, tragen Klangsuche und
+                              Wortvorhersage
+  sw.js                       Offline-Betrieb im Browser (in der App abgeschaltet)
+  manifest.webmanifest        Name und Symbole für den Startbildschirm
+  icon.svg, icon-maskable.svg Symbol-Quellen, icon-*.png daraus erzeugt
 
-Handy-App und Browser benutzen dieselben Dateien. Nichts davon liegt doppelt.
+android/                      der Kotlin-Rahmen um die Web-App, daraus wird die APK
+linux/                        die Linux-App (GTK 3, Python), siehe entwicklung/linux-entwicklung.md
+  daten/                      Kopie von online/daten/
+stimme-holen.sh               holt Piper und deutsche Stimmen (außerhalb des Repos)
+fastlane/                     Beschreibungen und Bilder für die App-Läden
+fdroid/                       Bauanleitung für F-Droid
+entwurf/                      der Layout-Entwurf als HTML, wird nicht ausgeliefert
+dokumentation/                diese Doku
+.github/workflows/            baut APK, Debian-Paket und die Netz-Seite
+```
 
-    online/index.html            die Oberfläche
-    online/css/style.css         das Aussehen
-    online/js/app.js             die ganze Arbeit: Prüfer, KI, Gedächtnis, Kosten
-    online/js/systempruefer.js   Brücke zum Rechtschreibprüfer von Android
-    online/sw.js                 damit die Seite ohne Internet startet
-    online/manifest.webmanifest  Name und Symbole der App
-    online/daten/woerter.txt     die deutsche Wörterliste, die EINE Quelle
-    online/daten/regeln.js       der Wortschatz der Prüfung, die EINE Quelle
+## online/ und android/
 
-Dieser Ordner, und nur dieser, wird im Netz veröffentlicht, unter
+`online/` ist die **einzige Quelle** für die Netz-Seite und die APK. Nichts
+davon liegt doppelt.
+
+Nur dieser Ordner wird im Netz veröffentlicht, unter
 <https://nullforge86.github.io/schreibhilfe/>. Dafür sorgt
 `.github/workflows/seite.yml`. Was hier nicht drinliegt, gibt es im Netz
 nicht. Deshalb wohnt auch `daten/` mit hier drin.
 
-## android/: nur die APK
+Der Android-Build kopiert `online/` beim Bauen nach
+`android/app/src/main/assets/www/`. Dieser Ordner steht in `.gitignore` und
+darf nicht von Hand gepflegt werden. Welche Dateien mitkommen, steht als Liste
+in `android/app/build.gradle` unter `copyWebApp`. **Eine neue Datei außerhalb
+von `css/`, `js/` und `daten/` muss dort eingetragen werden, sonst fehlt sie
+in der APK.** Das Kopieren hängt an jedem `merge…Assets` und läuft von selbst
+mit, `./gradlew clean` löscht `assets/www` wieder.
 
-    android/              der Kotlin-Rahmen um die Web-App
+In der Android-App wird über den `WebViewAssetLoader` unter
+`https://appassets.androidplatform.net` geladen statt über `file://`. Nur so
+gelten `localStorage` und die KI-Anfrage als sicherer Ursprung.
 
-Die Web-App wird beim Bauen aus `online/` nach
-`android/app/src/main/assets/www/` kopiert. Dieser Ordner ist von git
-ausgenommen, im Projekt liegt die App kein zweites Mal.
+## linux/
 
-## linux/: die PC-App
-
-    linux/                   GTK-3-App in Python, eigene README
-    linux/daten/             Kopie von online/daten/
-    linux/build-deb.sh       baut das Debian-Paket stevie-schreibhilfe
-    linux/debian/            Paketbeschreibung für debhelper
-    linux/run-app.sh         startet die App aus dem Ordner, schreibt den Menüeintrag neu
-    linux/diktat-einrichten.sh   richtet das Diktieren ein (außerhalb des Repos)
-
-Kein Browser, kein Server. Die Linux-App benutzt die Web-App nicht, sie hat
-ihre eigene Oberfläche und ihre eigene Prüfung in Python.
+Die Linux-App benutzt die Web-App **nicht**. Sie hat ihre eigene Oberfläche
+und ihre eigene Prüfung in Python. Kein Browser, kein Server. Aufbau, Tests
+und Paketbau stehen in [Linux-App entwickeln](entwicklung/linux-entwicklung.md).
 
 ## Vorsicht: Regeln und KI-Anweisungen stehen doppelt da
 
@@ -59,7 +71,7 @@ steht einmal in `online/daten/regeln.js`. JavaScript liest die Datei über ein
 `<script>`-Element, Python schneidet den Rumpf heraus und gibt ihn an
 `json.loads`. Die Linux-App trägt eine Kopie in `linux/daten/`, damit das
 Debian-Paket ohne `online/` auskommt. Wer ein Wort hinzufügt, ändert
-`online/daten/regeln.js` und kopiert die Datei danach:
+`online/daten/regeln.js` und kopiert danach:
 
     cp online/daten/regeln.js online/daten/woerter.txt linux/daten/
 
@@ -116,10 +128,10 @@ Modellnamen: Was mit `ollama:` anfängt, läuft auf dem Rechner. Eine eigene
 Frage wäre eine Frage zu viel, und zwei Einstellungen, die sich widersprechen
 können, sind eine Fehlerquelle mehr.
 
-## Auf dem PC, außerhalb dieses Ordners
+## Auf dem PC, außerhalb des Repos
 
     ~/.config/schreibhilfe/einstellungen.json
-        Schlüssel, Empfänger, Gedächtnis, Kostenzähler (nur du: Rechte 600).
+        Schlüssel, Empfänger, Gedächtnis, Kostenzähler (Rechte 600).
         „modell" trägt seit September 2026 auch lokale Modelle:
         „ollama:qwen3:8b" heißt „läuft auf diesem Rechner".
         Der Zettel „Worum geht's?" steht NICHT darin. Er gehört zum Text.
@@ -131,9 +143,14 @@ können, sind eine Fehlerquelle mehr.
         Text im Feld, Fenstergröße, Piper-Stimmen (piper/),
         Diktieren (diktat/)
 
-Startet man die Linux-App aus dem Projektordner, liegen Einstellungen und
-Text stattdessen in `linux/benutzer/`, das von git ausgenommen ist. Einzelheiten
-stehen in [linux/README.md](linux/README.md).
+    ~/schreibhilfe-signatur/
+        der Signaturschlüssel für die APK, siehe entwicklung/veroeffentlichen.md
 
-Sicherungen des Gedächtnisses landen dort, wo man sie im Datei-Fenster
-hinlegt.
+Startet man die Linux-App aus dem Projektordner, liegen Einstellungen und Text
+stattdessen in `linux/benutzer/`, das von git ausgenommen ist.
+
+## Weiter
+
+- [Ändern, bauen, veröffentlichen](entwicklung/veroeffentlichen.md)
+- [Linux-App entwickeln](entwicklung/linux-entwicklung.md)
+- [In einen freien App-Laden bringen](entwicklung/app-laeden.md)

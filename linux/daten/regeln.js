@@ -26,7 +26,7 @@
 
    NICHT hier: die Regeln selbst. Die tragen Baustücke und Prüfungen als Code
    und lassen sich nicht als Daten hinschreiben. Sie stehen weiter auf beiden
-   Seiten und müssen von Hand gleich gehalten werden (siehe LIESMICH-ORDNER.md).
+   Seiten und müssen von Hand gleich gehalten werden (siehe dokumentation/README.md).
    ========================================================================== */
 const REGELDATEN =
 {

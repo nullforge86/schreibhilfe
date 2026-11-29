@@ -91,7 +91,8 @@ Obtainium hat, fügt die Adresse
 
     https://github.com/nullforge86/schreibhilfe
 
-ein und bekommt ab dann jedes Update von selbst.
+ein und bekommt ab dann jedes Update von selbst. Auch für Leute, die die App
+schon haben, ist das der einfachste Weg zu Updates.
 
 Das funktioniert **heute schon**. Es fehlt nur die Auffindbarkeit, denn man
 muss die Adresse kennen.
@@ -100,20 +101,7 @@ muss die Adresse kennen.
 
 ## Bei jeder neuen Fassung
 
-1. `versionCode` und `versionName` in `android/app/build.gradle` hochsetzen
-2. Einen Eintrag unter
-   `fastlane/metadata/android/de-DE/changelogs/<versionCode>.txt` anlegen,
-   dasselbe auf Englisch unter `en-US/`. Beide Läden zeigen ihn als „Was ist
-   neu".
-3. Tag setzen und pushen:
-
-```bash
-git tag -a v1.0.2 -m "was neu ist" && git push origin v1.0.2
-```
-
-GitHub baut dann von selbst und legt ein Release an. **Nur ein Tag macht ein
-Release.** Ein Push auf einen Zweig, auch auf `main`, baut bloß zur Probe. So
-gibt es immer genau eine neueste Fassung, und `/releases/latest/` zeigt
-darauf. IzzyOnDroid holt sie sich von dort, bei F-Droid sorgt
-`UpdateCheckMode: Tags` dafür. Ein zweiter Antrag ist in beiden Fällen nie
-wieder nötig.
+Wie eine neue Fassung herausgegeben wird, steht unter
+[Ändern, bauen, veröffentlichen](veroeffentlichen.md#eine-neue-fassung-herausgeben).
+Ein zweiter Antrag ist danach nie wieder nötig: IzzyOnDroid holt die neue APK
+aus den Releases, F-Droid erkennt sie über `UpdateCheckMode: Tags`.
