@@ -1,15 +1,18 @@
-.TH SCHREIBHILFE 1 "Oktober 2026" "stevie-schreibhilfe 1.0.8" "Benutzerbefehle"
+.TH SCHREIBHILFE 1 "November 2026" "stevie-schreibhilfe 1.0.9" "Benutzerbefehle"
 .SH NAME
 schreibhilfe \- Rechtschreib- und Schreibhilfe (GTK 3)
 .SH ÜBERSICHT
 .B schreibhilfe
 .SH BESCHREIBUNG
 Öffnet das Fenster der Schreibhilfe: Text prüfen, Funde als Karten mit
-Begründung, Wortvorschläge nach dem Klang, Vorlesen. Läuft die Anwendung
+Begründung, Wortvorschläge nach dem Klang, Vorlesen, Diktieren. Läuft die Anwendung
 bereits, holt ein zweiter Aufruf das vorhandene Fenster nach vorn.
 .PP
 Die Prüfung läuft lokal. KI-Funktionen sind erst aktiv, wenn in den
 Einstellungen ein API-Schlüssel oder ein Ollama-Modell eingerichtet ist.
+.PP
+Diktieren (Strg+D) läuft offline. Beim ersten Mal richtet die Anwendung es
+nach Rückfrage ein und lädt dafür einmalig rund 650 MB.
 .SH DATEIEN
 .TP
 .I /opt/stevie-empire/schreibhilfe/
@@ -23,6 +26,9 @@ Schrift, Hell/Dunkel, Stimme.
 .TP
 .I ~/.local/share/schreibhilfe/
 Text im Feld, Fenstergröße, Piper-Stimmen.
+.TP
+.I ~/.local/share/schreibhilfe/diktat/
+Spracherkennung und Sprachmodelle fürs Diktieren.
 .PP
 Gesetzte Variablen
 .B XDG_CONFIG_HOME
@@ -32,5 +38,11 @@ ersetzen
 .I ~/.config
 und
 .IR ~/.local/share .
+.SH UMGEBUNG
+.TP
+.B SCHREIBHILFE_DIKTAT_MODELL
+Whisper-Modell fürs Diktieren (Vorgabe:
+.BR small ).
 .SH SIEHE AUCH
-.BR spd-say (1)
+.BR spd-say (1),
+.BR parecord (1)

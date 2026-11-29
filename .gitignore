@@ -17,10 +17,6 @@ android/app/src/main/assets/
 *.keystore
 android/keystore.properties
 
-# Die gepackte LibreOffice-Erweiterung entsteht beim Bauen neu.
-libreoffice/*.oxt
-libreoffice/schreibhilfe/woerter.txt
-
 # Linux: persönliche Einstellungen und lokale Texte
 linux/benutzer/
 linux/dist/

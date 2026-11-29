@@ -1,9 +1,9 @@
 # Schreib | hilfe
 
-Eine Schreibhilfe fürs Handy. Kein App Store, keine Anmeldung. Ohne den
-KI-Knopf verlässt kein Wort das Gerät.
+Eine Schreibhilfe fürs Handy und für den PC. Kein App Store, keine Anmeldung.
+Ohne den KI-Knopf verlässt kein Wort das Gerät.
 
-> **Im Browser ausprobieren, ohne alles:**
+> **Im Browser ausprobieren, ohne Installation:**
 > <https://nullforge86.github.io/schreibhilfe/>
 
 <table>
@@ -19,19 +19,17 @@ KI-Knopf verlässt kein Wort das Gerät.
 </tr>
 </table>
 
-## ⬇️ Aufs Handy — die App herunterladen
+## ⬇️ Aufs Handy: die App herunterladen
 
 **➡️ [schreibhilfe.apk herunterladen](https://github.com/nullforge86/schreibhilfe/releases/latest/download/schreibhilfe.apk)**
 
-Den Link **im Handy-Browser** öffnen → Datei antippen → *„Aus dieser Quelle
-installieren"* erlauben → **Installieren**. Fertig.
+Den Link **im Handy-Browser** öffnen, die Datei antippen, *„Aus dieser Quelle
+installieren"* erlauben und **Installieren** drücken. Fertig.
 
-Der Link bleibt bei jeder neuen Fassung derselbe — am besten als **Lesezeichen**
-speichern. Er zeigt immer auf die neueste; es gibt bewusst nur eine, damit
-man sich nicht in Fassungen verirrt. Ausführlich, samt Stolpersteinen: **[APK-HERUNTERLADEN.md](APK-HERUNTERLADEN.md)**
-
-**Ohne Installation** geht es auch im Browser:
-<https://nullforge86.github.io/schreibhilfe/>
+Der Link bleibt bei jeder neuen Fassung derselbe und zeigt immer auf die
+neueste. Es gibt bewusst nur eine, damit man sich nicht in Fassungen verirrt.
+Am besten als **Lesezeichen** speichern. Ausführlich, samt Stolpersteinen:
+**[APK-HERUNTERLADEN.md](APK-HERUNTERLADEN.md)**
 
 ## ✍️ Der schnelle Weg: gar nicht erst die App öffnen
 
@@ -39,42 +37,43 @@ Du musst **nicht** in die App wechseln, um dort zu schreiben. Schreib wie immer
 in WhatsApp, Facebook oder der Mail-App:
 
 1. Text im Schreibfeld **markieren**
-2. Im Markier-Menü auf **Schreibhilfe** (steht dort neben *Kopieren* und
-   *Teilen*, bei vielen Wörtern hinter dem ⋮)
-3. Der Text steht sofort da — **und ist schon geprüft**
-4. Korrigieren → **Zurückgeben** → der verbesserte Text **ersetzt die
+2. Im Markier-Menü auf **Schreibhilfe** tippen. Es steht neben *Kopieren* und
+   *Teilen*, bei vielen Handys hinter dem ⋮.
+3. Der Text steht sofort da **und ist schon geprüft**
+4. Korrigieren, dann **Zurückgeben**: Der verbesserte Text **ersetzt die
    Markierung**, und du bist wieder in WhatsApp
 
-Schritt 4 ist der eigentliche Trick: kein Kopieren, kein Teilen, kein Suchen
+Schritt 4 ist der eigentliche Trick. Kein Kopieren, kein Teilen, kein Suchen
 der richtigen Stelle. Der Weg über **Teilen → Schreibhilfe** geht auch, nur
-gibt es dort keinen Rückweg — von dort führt „Teilen" wieder hinaus.
+gibt es dort keinen Rückweg. Von dort führt „Teilen" wieder hinaus.
 
 ### Wenn „Schreibhilfe" im Markier-Menü fehlt
 
 Das Menü gehört der App, in der du markierst. Manche bieten fremde Einträge
-gar nicht an, und Xiaomi schiebt sie hinter das **⋮** am Ende. Dafür gibt es
-zwei Wege, die überall funktionieren:
+gar nicht an, und Xiaomi schiebt sie hinter das **⋮** am Ende. Für diesen Fall
+gibt es zwei Wege, die überall funktionieren:
 
-* **Kachel in den Schnelleinstellungen** — von oben wischen, einmal tippen.
-  Einmalig einrichten: Schnelleinstellungen ganz aufziehen ➜ Stift/Bearbeiten
-  ➜ *Schreibhilfe* nach oben ziehen.
-* **Über die Zwischenablage** — *Kopieren* steht in **jedem** Markier-Menü
-  ganz vorn. Kopieren, Schreibhilfe öffnen, auf **„Aus der Zwischenablage"**
-  tippen: Der Text steht da und ist schon geprüft. Die App liest die
+* **Kachel in den Schnelleinstellungen.** Von oben wischen, einmal tippen.
+  Einmalig einrichten: Schnelleinstellungen ganz aufziehen, auf Stift bzw.
+  Bearbeiten tippen und *Schreibhilfe* nach oben ziehen.
+* **Über die Zwischenablage.** *Kopieren* steht in **jedem** Markier-Menü ganz
+  vorn. Also kopieren, Schreibhilfe öffnen und auf **„Aus der Zwischenablage"**
+  tippen. Der Text steht da und ist schon geprüft. Die App liest die
   Zwischenablage nur auf diesen Knopfdruck hin, nie von allein.
 
-## Was die App macht — und was Android schon macht
+## Was die App macht und was Android schon macht
 
-Die App baut **nicht** nach, was das Handy schon kann. Sie ergänzt nur, was fehlt:
+Die App baut **nicht** nach, was das Handy schon kann. Sie ergänzt nur, was
+fehlt:
 
 | Aufgabe | Wer macht das |
 |---|---|
-| Diktieren (sprechen statt tippen) | **Deine Tastatur** – Mikrofon-Taste auf Gboard |
-| Wortvorschläge, Textbausteine | **Deine Tastatur** – Wörterbuch / Textersetzung |
-| Einzelne Tippfehler rot unterringeln | **Deine Tastatur** – antippen, Vorschlag wählen |
-| Teilen an WhatsApp, Facebook, Kontakte | **Android** – das System-Teilen-Menü |
-| Vorlesen lassen | **Android** – „Vorlesen" / Auswahl vorlesen |
-| Hell/Dunkel, Schriftgröße, Farbpalette | **Android** – die App übernimmt sie |
+| Diktieren (sprechen statt tippen) | **Deine Tastatur**: Mikrofon-Taste auf Gboard. Am PC hat die Linux-App einen eigenen Knopf. |
+| Wortvorschläge, Textbausteine | **Deine Tastatur**: Wörterbuch und Textersetzung |
+| Einzelne Tippfehler rot unterringeln | **Deine Tastatur**: antippen, Vorschlag wählen |
+| Teilen an WhatsApp, Facebook, Kontakte | **Android**: das System-Teilen-Menü |
+| Ausgewählten Text vorlesen | **Android**: „Vorlesen" bzw. Auswahl vorlesen |
+| Hell/Dunkel, Schriftgröße, Farbpalette | **Android**: die App übernimmt sie |
 | das/dass, seit/seid, wider/wieder | ➜ **diese App** |
 | „größer wie" → „größer als" | ➜ **diese App** |
 | „wir hat" → „wir haben" | ➜ **diese App** |
@@ -92,81 +91,82 @@ Die App baut **nicht** nach, was das Handy schon kann. Sie ergänzt nur, was feh
 | Text aufbewahren und weiterreichen | ➜ **diese App** |
 
 Der Knopf **„Prüfen"** sucht deshalb ausdrücklich nur nach Fehlern, die ein
-Rechtschreibprüfer nicht finden *kann* — weil beide Schreibweisen für sich
-genommen richtige Wörter sind. Jeder Fund wird einzeln angezeigt; nichts ändert
-sich von allein, und **„Rückgängig"** holt jede Änderung zurück.
+Rechtschreibprüfer nicht finden *kann*, weil beide Schreibweisen für sich
+genommen richtige Wörter sind. Jeder Fund wird einzeln angezeigt. Nichts
+ändert sich von allein, und **„Rückgängig"** holt jede Änderung zurück.
 
-Die Funde haben drei Sorten. Welche es ist, steht als Wort oben auf der Karte —
-eine Farbe allein müsste man erst lernen:
+Es gibt drei Sorten von Funden. Welche es ist, steht als Wort oben auf der
+Karte. Eine Farbe allein müsste man erst lernen.
 
-* **„Sicher falsch"** — „Wir hat" wird zu „Wir haben", der Satzanfang wird
+* **„Sicher falsch".** „Wir hat" wird zu „Wir haben", der Satzanfang wird
   großgeschrieben, das doppelte Wort fliegt raus.
-* **„Kommt drauf an"** — das fehlende Komma vor „weil", „dass" aus „das", der
+* **„Kommt drauf an".** Das fehlende Komma vor „weil", „dass" statt „das", der
   Punkt am Ende. Lies die Stelle noch einmal, bevor du änderst.
-* **„Zum Nachdenken"** — ein Hinweis zum Satzbau, kein Fehler: ein Satz mit
+* **„Zum Nachdenken".** Ein Hinweis zum Satzbau, kein Fehler: ein Satz mit
   30 Wörtern, eine Kette aus lauter „und", eine Klammer ohne Gegenstück. Hier
-  gibt es nichts zu ersetzen und deshalb auch keinen Knopf — das entscheidest
+  gibt es nichts zu ersetzen und deshalb auch keinen Knopf. Das entscheidest
   du selbst.
 
-Lieber eine Lücke als ein falscher Alarm: Regeln, die auch richtige Sätze
+Lieber eine Lücke als ein falscher Alarm. Regeln, die auch richtige Sätze
 anmeckern würden, sind bewusst nicht drin. „Das Buch, das ich gelesen habe"
-bleibt deshalb in Ruhe, und „seit ihr Vater krank ist" ebenso.
+bleibt deshalb in Ruhe, „seit ihr Vater krank ist" ebenso.
 
 **Beim Schreiben** liegt ein farbiger Streifen hinter dem Wort, an dem du
-gerade bist — damit die Stelle nicht verlorengeht, wenn der Blick kurz
-abschweift. Abschalten geht im Zahnrad. Der Streifen liegt *hinter* dem Text,
-nicht darin: Die Tastatur unterringelt weiterhin, Markieren und Diktieren
+gerade bist. So geht die Stelle nicht verloren, wenn der Blick kurz abschweift.
+Abschalten lässt er sich im Zahnrad. Der Streifen liegt *hinter* dem Text,
+nicht darin. Die Tastatur unterringelt weiterhin, und Markieren und Diktieren
 merken nichts davon.
 
-**Unter dem Feld steht eine Leiste mit Wörtern** — mal zum Fortsetzen, mal zum
-Verbessern. Welches von beidem, entscheidet sich von selbst: Gibt es Wörter,
-die so anfangen wie das Getippte, ist es ein Anfang und wird fortgesetzt
-(*„Weiter mit"*). Gibt es keine, ist es zu Ende getippt und offenbar falsch —
-dann stehen dort Verbesserungen (*„Meintest du"*). Gesucht wird in denselben
-355.321 Wörtern, die auch das Trennen zusammengetippter Wörter benutzt.
+**Unter dem Feld steht eine Leiste mit Wörtern**, mal zum Fortsetzen, mal zum
+Verbessern. Welches von beidem, ergibt sich von selbst. Gibt es Wörter, die so
+anfangen wie das Getippte, ist es ein Anfang und wird fortgesetzt (*„Weiter
+mit"*). Gibt es keine, ist das Wort fertig getippt und offenbar falsch. Dann
+stehen dort Verbesserungen (*„Meintest du"*). Gesucht wird in denselben
+355.321 Wörtern, mit denen die App auch zusammengetippte Wörter trennt.
 
-Das steht in der Tabelle oben scheinbar gegen die Regel, nichts nachzubauen,
-was die Tastatur schon kann. Es sind aber zwei verschiedene Dinge:
+Das wirkt wie ein Widerspruch zur Tabelle oben, nach der nichts nachgebaut
+wird, was die Tastatur schon kann. Es sind aber zwei verschiedene Dinge:
 
 * Die Tastatur rät das **nächste** Wort aus dem, was üblich ist. Die Leiste
-  hier vervollständigt das Wort, das **gerade dasteht** — bei „wid" also
+  hier vervollständigt das Wort, das **gerade dasteht**. Bei „wid" also
   *Widerspruch*, nicht *wird*.
-* Und sie sucht nach dem **Klang**, nicht nach Buchstaben. Wer Legasthenie hat,
-  vertippt sich selten um einen Buchstaben — er schreibt, wie er hört. Von
-  „kwalität" zu „Qualität" sind es drei Änderungen; für jede Tippfehlersuche
-  ist das zu weit. Über den Klang ist es dasselbe Wort. Dahinter steckt die
-  Kölner Phonetik von 1969, fürs Deutsche gemacht.
+* Und sie sucht nach dem **Klang**, nicht nach Buchstaben. Wer Legasthenie
+  hat, vertippt sich selten um einen Buchstaben. Er schreibt, wie er hört. Von
+  „kwalität" zu „Qualität" sind es drei Änderungen, für jede Tippfehlersuche
+  ist das zu weit. Nach dem Klang ist es dasselbe Wort. Dahinter steckt die
+  Kölner Phonetik von 1969, die fürs Deutsche gemacht ist.
 
 Die Leiste füttert **nur die Vorschläge, nicht die Prüfung**. Der Klang findet
-mehr, aber er findet auch mehr daneben. Als Angebot ist das richtig, als
-gemeldeter Fund wäre es falsch — „lieber eine Lücke als ein falscher Alarm"
-gilt für den Knopf *Prüfen* unverändert.
+mehr, aber auch mehr daneben. Als Angebot ist das richtig, als gemeldeter Fund
+wäre es falsch. Für den Knopf *Prüfen* gilt „lieber eine Lücke als ein
+falscher Alarm" unverändert.
 
 **„Vorlesen"** liest den Text im Feld vor. Android kann Ausgewähltes vorlesen,
-aber nicht das, was gerade im Schreibfeld entsteht — und am PC gibt es das
-überhaupt nicht. Über einen Fehler liest das Auge hinweg; das Ohr stolpert
-darüber. Es ist die einzige Prüfung, die schiefe Sätze findet, für die es keine
-Regel gibt. Am Handy und im Browser spricht der Browser selbst, im Linux-Fenster
-der Sprachdienst des Rechners. Kann niemand sprechen, steht der Knopf gar nicht
-erst da — ein toter Knopf ist schlimmer als keiner.
+aber nicht das, was gerade im Schreibfeld entsteht, und am PC gibt es das
+überhaupt nicht. Über einen Fehler liest das Auge hinweg, das Ohr stolpert
+darüber. Damit findet man auch schiefe Sätze, für die es keine Regel gibt. Am
+Handy und im Browser spricht der Browser selbst, in der Linux-App der
+Sprachdienst des Rechners. Kann niemand sprechen, steht der Knopf gar nicht
+erst da. Ein toter Knopf ist schlimmer als keiner.
 
-Am Handy klingt das gut: Android bringt eine aufgenommene Stimme mit. **Am PC
-nicht** — dort spricht espeak-ng, ein Formantsynthesizer, der Laute
-zusammenrechnet, statt sie aus Aufnahmen zu setzen. Er *kann* nicht menschlich
-klingen; das ist Bauart, nicht Einstellung, und seine hundert „Stimmen" ändern
-nur die Klangfarbe. Ein Aufruf holt deshalb eine richtige:
+Am Handy klingt das gut, denn Android bringt eine aufgenommene Stimme mit.
+**Am PC nicht.** Dort spricht espeak-ng, ein Formantsynthesizer, der Laute
+zusammenrechnet, statt sie aus Aufnahmen zu setzen. Er *kann* nicht
+menschlich klingen. Das liegt an der Bauart und nicht an einer Einstellung,
+seine hundert „Stimmen" ändern nur die Klangfarbe. Ein Aufruf holt deshalb
+eine richtige:
 
 ```bash
 ./stimme-holen.sh
 ```
 
 Das lädt [Piper](https://github.com/rhasspy/piper) und die deutsche Stimme
-„Thorsten" nach `~/.local/share/schreibhilfe/piper` — 90 MB, offline,
-kostenlos, ohne `sudo`, nichts im System und nichts im Repo. Das Linux-Fenster
-nimmt sie beim nächsten Start von selbst; ist sie nicht da, bleibt es bei
-espeak.
+„Thorsten" nach `~/.local/share/schreibhilfe/piper`. Das sind 90 MB, es läuft
+offline, kostet nichts und braucht kein `sudo`. Weder das System noch das Repo
+werden angefasst. Die Linux-App nimmt die Stimme beim nächsten Start von
+selbst. Ist sie nicht da, bleibt es bei espeak.
 
-Es gibt sieben deutsche Stimmen, männlich und weiblich:
+Es gibt sieben deutsche Stimmen, männliche und weibliche:
 
 ```bash
 ./stimme-holen.sh --liste          # zeigen, was es gibt
@@ -174,106 +174,92 @@ Es gibt sieben deutsche Stimmen, männlich und weiblich:
 ./stimme-holen.sh --alle           # alle sieben (~450 MB)
 ```
 
-Nach jedem Laden kommt eine Probe. Gewählt wird im Zahnrad unter
-**Vorlesen** — dort steht auch das Tempo. Zum Entfernen genügt es, die
-`.onnx`-Datei zu löschen.
+Nach jedem Laden kommt eine Hörprobe. Ausgewählt wird die Stimme in den
+Einstellungen unter **Vorlesen**, dort steht auch das Tempo. Zum Entfernen
+genügt es, die `.onnx`-Datei zu löschen.
 
-Am Handy braucht es nichts davon: Dort stehen die Stimmen des Geräts in
+Am Handy braucht es nichts davon. Dort stehen die Stimmen des Geräts in
 derselben Liste.
 
-**„Teilen"** öffnet das System-Teilen-Menü von Android — darin stehen WhatsApp,
-SMS, E-Mail und alles andere. Eigene Knöpfe dafür hat die App nicht, das wäre
-dieselbe Liste ein zweites Mal.
+**„Teilen"** öffnet das Teilen-Menü von Android mit WhatsApp, SMS, E-Mail und
+allem anderen. Eigene Knöpfe dafür hat die App nicht, das wäre dieselbe Liste
+ein zweites Mal.
 
 ## 🎨 Was die App vom Handy übernimmt
 
-* **Hell/Dunkel** — das Symbol oben rechts schaltet zwischen *wie das Handy*,
+* **Hell/Dunkel.** Das Symbol oben rechts schaltet zwischen *wie das Handy*,
   *immer hell* und *immer dunkel*. In der ersten Stellung folgt die App der
   Systemeinstellung, auch nach einem Neustart.
-* **Schriftgröße** — die Android-Einstellung wirkt in der App. A− / A+ kommen
+* **Schriftgröße.** Die Android-Einstellung wirkt in der App, A− und A+ kommen
   obendrauf.
-* **Systemfarben** — ab Android 12 kann die App die Palette übernehmen, die
-  Android aus deinem Hintergrundbild ableitet. Schalter im Zahnrad, lässt sich
-  jederzeit abstellen. Grün, Gelb und Rot der Fundliste bleiben davon
-  unberührt, damit ein gefundener Fehler erkennbar bleibt.
+* **Systemfarben.** Ab Android 12 kann die App die Farbpalette übernehmen, die
+  Android aus deinem Hintergrundbild ableitet. Der Schalter dafür sitzt im
+  Zahnrad. Grün, Gelb und Rot der Fundliste bleiben davon unberührt, damit ein
+  Fehler erkennbar bleibt.
 
 ## 🤖 KI-Korrektur einschalten (freiwillig)
 
-Ohne das funktioniert alles außer dem KI-Knopf — der taucht erst auf, wenn ein
-Schlüssel hinterlegt ist.
+Alles außer dem KI-Knopf funktioniert auch ohne. Der Knopf taucht erst auf,
+wenn ein Schlüssel hinterlegt ist.
 
 1. Schlüssel holen auf <https://platform.claude.com/settings/keys>
-2. In der App oben rechts aufs Zahnrad ➜ Schlüssel einfügen ➜ *Speichern*
+2. In der App oben rechts aufs Zahnrad tippen, Schlüssel einfügen, *Speichern*
 
-Beide Adressen stehen als Verweis im Zahnrad — *Schlüssel erstellen* und
-*Guthaben aufladen*. Sie öffnen den Systembrowser, man muss also nichts
-abtippen.
+Im Zahnrad stehen beide Adressen als Verweis, *Schlüssel erstellen* und
+*Guthaben aufladen*. Sie öffnen den Browser, abtippen muss man also nichts.
 
 Der **KI-Knopf** fragt dann, was er tun soll:
 
-* **Rechtschreibung und Grammatik** — den ganzen Text auf einmal korrigieren.
-* **Verständlicher formulieren** — die KI sucht die Sätze, die schwer zu lesen
+* **Rechtschreibung und Grammatik.** Den ganzen Text auf einmal korrigieren.
+* **Verständlicher formulieren.** Die KI sucht die Sätze, die schwer zu lesen
   sind, und schlägt für jeden eine klarere Fassung vor. Die Vorschläge stehen
   einzeln in derselben Liste wie die Funde von „Prüfen": alter Satz, neuer
-  Satz, ein kurzer Grund. Jeder wird einzeln übernommen — oder eben nicht.
-* **Übersetzen** — in eine von vierzehn Sprachen. Deutsch steht mit in der
+  Satz, ein kurzer Grund. Jeden übernimmst du einzeln, oder eben nicht.
+* **Übersetzen** in eine von vierzehn Sprachen. Deutsch steht mit in der
   Liste, für den umgekehrten Weg: fremdsprachigen Text ins Feld, Deutsch
   wählen, fertig.
 
-Korrigieren und Übersetzen ersetzen den Text im Feld; **„Zurückholen"** bringt
-das Original zurück.
-Beides schickt den Text an die Anthropic-Schnittstelle — ohne diesen Knopf
-verlässt nichts das Gerät.
+Korrigieren und Übersetzen ersetzen den Text im Feld, **„Zurückholen"**
+bringt das Original zurück. Dabei geht der Text an die Schnittstelle von
+Anthropic. Ohne diesen Knopf verlässt nichts das Gerät.
 
-### In welche Richtung — „Für wen?" und der Zettel
+### In welche Richtung: „Für wen?" und der Zettel
 
-Ein Widerspruch ans Jobcenter und eine Nachricht an den Nachbarn brauchen nicht
-dasselbe. Im selben Kasten, direkt über den drei Knöpfen, stehen deshalb zwei
-Zeilen:
+Ein Widerspruch ans Jobcenter und eine Nachricht an den Nachbarn brauchen
+nicht dasselbe. Direkt über den drei KI-Knöpfen stehen deshalb zwei Zeilen:
 
-* **Für wen?** — `egal` · `Amt` · `Arbeit` · `Freunde` · `Forum` · `Bewerbung`.
-  Ein Tipp, mehr nicht. Jedes Wort bringt mehr mit als einen Ton: Anrede,
-  Siezen oder Duzen, Länge, ob Absätze nötig sind. **Amt** bleibt auch dort
-  sachlich, wo der Text ärgerlich klingt — der Vorwurf bleibt inhaltlich
-  stehen, nur im ruhigen Ton. **`egal` ist die Voreinstellung**: Dann
-  korrigiert die KI, ohne umzuschreiben.
-* **Worum geht's?** — eine freiwillige Zeile zum Selberschreiben, für alles,
-  was in kein Wort passt: *„Widerspruch gegen die Kürzung — kurz und höflich"*.
-  Diktieren geht auch, das Mikrofon der Tastatur tut es.
+* **Für wen?** Zur Wahl stehen `egal`, `Amt`, `Arbeit`, `Freunde`, `Forum` und
+  `Bewerbung`. Jedes Wort bringt mehr mit als einen Ton: Anrede, Siezen oder
+  Duzen, Länge, ob Absätze nötig sind. **Amt** bleibt auch dort sachlich, wo
+  der Text ärgerlich klingt. Der Vorwurf bleibt inhaltlich stehen, nur im
+  ruhigen Ton. **Voreingestellt ist `egal`.** Dann korrigiert die KI, ohne
+  umzuschreiben.
+* **Worum geht's?** Eine freiwillige Zeile zum Selberschreiben für alles, was
+  in kein Wort passt, etwa *„Widerspruch gegen die Kürzung, kurz und
+  höflich"*. Am Handy geht dafür auch das Mikrofon der Tastatur.
 
-Beides wirkt auf **KI-Korrektur** und **Vorschläge**; beim Übersetzen zählt nur
-die Sprache. Was gewählt war, steht hinterher in der Meldung („Fertig
-korrigiert · fürs Amt") — eine Wahl, die man nicht sieht, wirkt sonst wie eine
+Beides wirkt auf **KI-Korrektur** und **Vorschläge**. Beim Übersetzen zählt
+nur die Sprache. Was gewählt war, steht hinterher in der Meldung („Fertig
+korrigiert · fürs Amt"). Eine Wahl, die man nicht sieht, wirkt sonst wie eine
 Laune der Maschine.
 
-Die Wahl bleibt stehen, bis man sie ändert. Der Zettel dagegen gehört zum Text:
-**„Löschen" räumt ihn mit weg**, und der Rückholpfeil bringt ihn mit zurück.
-Sonst schriebe der Zettel zum weggeworfenen Brief beim nächsten weiter mit.
+Die Wahl bei „Für wen?" bleibt stehen, bis man sie ändert. Der Zettel dagegen
+gehört zum Text: **„Löschen" räumt ihn mit weg**, und der Rückholpfeil bringt
+ihn mit zurück. Sonst schriebe der Zettel vom weggeworfenen Brief beim
+nächsten mit.
 
-> Der **Tonfall** stand bis August 2026 im Zahnrad. Dort sah ihn niemand. Wer
-> ihn eingestellt hatte, behält seine Wahl — *Förmlich (Amt)* wurde zu **Amt**,
-> *Freundlich* zu **Freunde**. *Kurz und sachlich* hat kein eigenes Wort mehr;
+> Bis August 2026 stand der **Tonfall** im Zahnrad, wo ihn niemand sah. Wer
+> ihn eingestellt hatte, behält seine Wahl: *Förmlich (Amt)* wurde zu **Amt**,
+> *Freundlich* zu **Freunde**. *Kurz und sachlich* hat kein eigenes Wort mehr,
 > das schreibt man jetzt auf den Zettel.
 
-**In LibreOffice** gibt es beides genauso, in der Tafel unten am Fenster —
-dieselbe Liste, derselbe Zettel, direkt über den drei KI-Knöpfen. Zwei
-Unterschiede, die aus dem Schreibprogramm kommen:
+Der Sicherungs-Text trägt die Wahl bei „Für wen?" zwischen Handy und PC hin
+und her. Den Zettel bewusst nicht.
 
-* **„Für wen?" steht zusätzlich im Einstellungsfenster.** Die Tafel ist in
-  Writer eine eigene Ansicht; wer nur über das Menü korrigiert, käme sonst gar
-  nicht an die Wahl heran. Es ist derselbe gespeicherte Wert, nur eine zweite
-  Tür.
-* **Den Zettel gibt es nur in der Tafel.** Er gehört zum Text, und die Tafel
-  ist dort das Stück, das mit dem Text lebt: Sie zu, der Zettel weg. In die
-  Einstellungsdatei wird er nie geschrieben.
+Der Schlüssel bleibt **nur auf diesem Gerät** und geht beim Korrigieren an
+niemanden außer Anthropic.
 
-Der Sicherungs-Text trägt die Wahl zwischen Handy und PC hin und her, wie
-bisher — den Zettel bewusst nicht.
-
-Der Schlüssel bleibt **nur auf diesem Handy** und geht an niemanden außer an
-Anthropic beim Korrigieren.
-
-Kosten je eine Million „Token" (eine normale E-Mail sind ein paar hundert):
+Kosten je eine Million „Token" (eine normale E-Mail hat ein paar hundert):
 
 | Modell | hinein | heraus |
 |---|---|---|
@@ -281,33 +267,34 @@ Kosten je eine Million „Token" (eine normale E-Mail sind ein paar hundert):
 | Sonnet 5 (Mittelweg) | 3 $ | 15 $ |
 | Haiku 4.5 (günstig, schnell) | 1 $ | 5 $ |
 
-Für Briefe und Nachrichten reicht **Haiku 4.5** dicke. Ein Brief von 300
-Wörtern kostet dort **rund 0,24 Cent** — mit fünf Dollar Guthaben sind das
+Für Briefe und Nachrichten reicht **Haiku 4.5** völlig. Ein Brief von 300
+Wörtern kostet dort **rund 0,24 Cent**. Mit fünf Dollar Guthaben sind das
 etwa zweitausend Briefe.
 
-Die App rechnet selbst mit: Nach jeder Anfrage steht der Betrag hinter der
+Die App rechnet selbst mit. Nach jeder Anfrage steht der Betrag hinter der
 Meldung, und im Zahnrad steht, was bisher zusammengekommen ist. Der Zähler
 läuft nur auf dem Gerät und lässt sich zurücksetzen.
 
 Das Guthaben wird **im Voraus** bezahlt. Solange „Automatisches Neuladen" aus
-ist, kann nichts über den geladenen Betrag hinaus anfallen — mehr Kontrolle
-als jedes Abo. Ein Claude-Pro-Abo hilft hier übrigens **nicht**: Das gilt für
-die Claude-App, nicht für den API-Zugang.
+ist, kann nichts über den geladenen Betrag hinaus anfallen. Ein
+Claude-Pro-Abo hilft hier übrigens **nicht**. Es gilt für die Claude-App,
+nicht für den Zugang über die Schnittstelle.
 
-## 🖥️ Am PC: die native Linux-App
+## 🖥️ Am PC: die Linux-App
 
-Für Linux Mint / Ubuntu gibt es eine eigene GTK-3-Anwendung unter `linux/`:
-kein Browser, kein WebKit, kein Webserver. Sie prüft mit derselben Wörterliste
-und denselben Regeln wie die Web-App.
+Für Linux Mint und Ubuntu gibt es unter `linux/` eine eigene
+GTK-3-Anwendung. Sie braucht keinen Browser und keinen Webserver und prüft
+mit derselben Wörterliste und denselben Regeln wie die Web-App.
 
-Als Debian-Paket (empfohlen, Installation nach `/opt/stevie-empire/schreibhilfe/`):
+Als Debian-Paket (empfohlen, installiert nach `/opt/stevie-empire/schreibhilfe/`):
 
 ```bash
 ./linux/build-deb.sh
 sudo apt install ./linux/dist/stevie-schreibhilfe_*_all.deb
 ```
 
-Danach startet sie über das Anwendungsmenü oder mit `schreibhilfe` im Terminal.
+Danach startet sie über das Anwendungsmenü oder mit `schreibhilfe` im
+Terminal.
 
 Direkt aus dem Projektordner, ohne Paket:
 
@@ -316,18 +303,28 @@ Direkt aus dem Projektordner, ohne Paket:
 ./linux/run-app.sh     # startet die App
 ```
 
-Alles Weitere — Pfade, Nutzerdaten, Tests, Deinstallation — steht in
-[`linux/README.md`](linux/README.md).
+Am Handy diktiert die Tastatur. Am PC gibt es keine, die das kann, deshalb
+hat die Linux-App einen eigenen **Diktier-Knopf**: das große Mikrofon unten
+rechts im Schreibfeld, oder Strg+D. Einmal klicken und sprechen. Die Wörter
+erscheinen beim Sprechen am Zeiger, nach jeder Pause wird der Abschnitt
+sauber nachgerechnet und bekommt Satzzeichen. Ein zweiter Klick beendet das
+Diktat. Das läuft ganz auf dem Rechner, nichts geht ins Netz. Beim ersten
+Klick fragt die App, ob sie das Diktieren einrichten darf, und lädt dafür
+einmalig rund 650 MB.
 
-Wer von einem Browserfenster herüberwechselt, fängt mit leerem Gedächtnis an —
-Zahnrad ➜ *Gedächtnis* ➜ **Sichern** im alten, **Einspielen** im neuen.
+Alles Weitere zu Pfaden, Nutzerdaten, Diktieren, Tests und Deinstallation
+steht in [`linux/README.md`](linux/README.md).
+
+Wer von der Browser-Fassung herüberwechselt, fängt mit leerem Gedächtnis an.
+Abhilfe: Einstellungen, *Gedächtnis*, im alten Fenster **Sichern** und im
+neuen **Einspielen**.
 
 ## 💻 Statt Claude: die KI vom eigenen Rechner (Ollama)
 
 Am PC geht es auch ohne Schlüssel, ohne Guthaben und ohne Internet. **Ollama**
 ist ein Dienst, der Sprachmodelle auf dem eigenen Rechner laufen lässt. Ist er
-installiert, stehen seine Modelle **in derselben Liste wie Claude** — im
-Zahnrad unter *KI-Modell*, in Writer an derselben Stelle:
+installiert, stehen seine Modelle **in derselben Liste wie Claude**, in den
+Einstellungen unter *KI-Modell*:
 
     Beste Qualität · Opus 5
     Mittelweg · Sonnet 5
@@ -335,12 +332,12 @@ Zahnrad unter *KI-Modell*, in Writer an derselben Stelle:
     qwen3:8b · auf diesem Rechner
     llama3.1:8b · auf diesem Rechner
 
-Eine zweite Frage „woher kommt die KI?" gibt es bewusst nicht: Wer *Opus 5*
+Eine zweite Frage „Woher kommt die KI?" gibt es bewusst nicht. Wer *Opus 5*
 wählt, hat damit schon gesagt, dass es ins Netz geht. Die Anweisungen sind in
-beiden Fällen dieselben; nur der Empfänger wechselt.
+beiden Fällen dieselben, nur der Empfänger wechselt.
 
-Ollama hat kein Fenster. Es läuft im Hintergrund mit dem Rechner an und wartet
-auf `localhost:11434` — sichtbar wird es nur, wenn ein Programm es fragt.
+Ollama hat kein Fenster. Es startet im Hintergrund mit dem Rechner und wartet
+auf `localhost:11434`. Sichtbar wird es nur, wenn ein Programm es fragt.
 
 Der Unterschied in einem Satz: **Claude ist genauer, Ollama ist umsonst.**
 
@@ -353,51 +350,53 @@ Der Unterschied in einem Satz: **Claude ist genauer, Ollama ist umsonst.**
 | Qualität | deutlich besser | brauchbar, aber gröber |
 
 **Was die kleinen Modelle schlechter können.** Sie korrigieren Rechtschreibung
-und Grammatik ordentlich, formulieren aber gelegentlich um, wo nichts falsch
-war — aus „Ihr Schreiben" wird „Ihre Schrift". Bei den **Vorschlägen** trifft
-es sie härter: Die App kann einen Vorschlag nur einsetzen, wenn der alte Satz
-zeichengenau im Text steht, und kleine Modelle schreiben ihn beim Zitieren gern
-um. Dann bleibt die Liste leer. Fürs Korrigieren und Übersetzen taugt der
-lokale Weg; für Vorschläge ist Claude die bessere Wahl.
+und Grammatik ordentlich, formulieren aber manchmal um, wo nichts falsch war.
+Aus „Ihr Schreiben" wird dann „Ihre Schrift". Bei den **Vorschlägen** trifft
+es sie härter. Die App kann einen Vorschlag nur einsetzen, wenn der alte Satz
+zeichengenau im Text steht, und kleine Modelle schreiben ihn beim Zitieren
+gern um. Dann bleibt die Liste leer. Fürs Korrigieren und Übersetzen taugt
+der lokale Weg, für Vorschläge ist Claude die bessere Wahl.
 
 **Einrichten**
 
-1. Ollama installieren (einmalig) und ein Modell holen:
+1. Ollama einmalig installieren und ein Modell holen:
 
        curl -fsSL https://ollama.com/install.sh | sh
        ollama pull qwen3:8b
 
-2. Im Zahnrad unter *KI-Modell* eines der Modelle mit dem Zusatz *auf diesem
-   Rechner* wählen. Die Liste kommt vom Dienst selbst — was da liegt, steht
-   drin. Modelle für Programmcode stehen bewusst unten: Sie taugen für Briefe
-   nicht.
+2. In den Einstellungen unter *KI-Modell* eines der Modelle mit dem Zusatz
+   *auf diesem Rechner* wählen. Die Liste kommt vom Dienst selbst, also steht
+   drin, was installiert ist. Modelle für Programmcode stehen bewusst unten,
+   für Briefe taugen sie nicht.
 
 **Denkmodelle.** Modelle wie qwen3 grübeln, bevor sie antworten. Auf einem
-Rechner ohne Grafikkarte ist das der Unterschied zwischen Warten und Aufgeben —
-hier gemessen: **drei Minuten mit Grübeln, neunzehn Sekunden ohne**, bei
-praktisch gleichem Ergebnis. Die Schreibhilfe schaltet es deshalb ab.
+Rechner ohne Grafikkarte entscheidet das zwischen Warten und Aufgeben.
+Gemessen: **drei Minuten mit Grübeln, neunzehn Sekunden ohne**, bei praktisch
+gleichem Ergebnis. Die Schreibhilfe schaltet es deshalb ab.
 
 **Die Browser-Fassung aus dem Netz kommt nicht an Ollama heran.** Ollama
-antwortet nur Seiten, die es kennt, und das sind ab Werk nur die von
+antwortet nur Seiten, die es kennt, und ab Werk sind das nur die von
 `localhost`. Die Seite auf `nullforge86.github.io` wird abgewiesen (Fehler
-403). Zwei Wege: die App am PC selbst ausliefern (`python3 -m http.server 8321`
-im Ordner `online/`, dann <http://localhost:8321>) — oder Ollama die
-GitHub-Adresse erlauben. In Writer stellt sich die Frage nicht: Die Erweiterung
-ist keine Webseite und fragt direkt.
+403). Es gibt zwei Auswege: die Web-App am PC selbst ausliefern
+(`python3 -m http.server 8321` im Ordner `online/`, dann
+<http://localhost:8321>) oder Ollama die GitHub-Adresse erlauben. Die
+Linux-App betrifft das nicht. Sie ist keine Webseite und fragt Ollama direkt.
 
-Die Wahl steht als `modell` in denselben Einstellungen wie bisher, mit dem
-Zusatz `ollama:` davor — eine Sicherung vom Handy überschreibt sie also, und
-das ist richtig so: Ein Handy hat kein Ollama.
+Die Wahl steht als `modell` in den Einstellungen, mit dem Zusatz `ollama:`
+davor. Spielt man eine Sicherung vom Handy ein, wird sie überschrieben. Das
+ist gewollt, denn ein Handy hat kein Ollama.
 
 ## 🔒 Datenschutz
 
-* Der Text wird nur auf dem Handy gespeichert, beim Tippen automatisch.
+* Der Text wird nur auf dem Gerät gespeichert, beim Tippen automatisch.
 * Ohne KI-Knopf verlässt **nichts** das Gerät.
-* Beim KI-Knopf geht der Text an die Anthropic-Schnittstelle und kommt
-  korrigiert zurück. Sonst nirgendwohin.
-* Steht die KI auf **Ollama**, verlässt auch dabei nichts das Gerät: Gerechnet
+* Beim KI-Knopf geht der Text an die Schnittstelle von Anthropic und kommt
+  korrigiert zurück. Sonst geht er nirgendwohin.
+* Steht die KI auf **Ollama**, verlässt auch dabei nichts das Gerät. Gerechnet
   wird auf dem eigenen Rechner.
-* „Löschen" räumt das Schreibfeld, das Zahnrad räumt den Schlüssel.
+* Das Diktieren in der Linux-App läuft ebenfalls nur auf dem Rechner.
+* „Löschen" räumt das Schreibfeld, im Zahnrad lässt sich der Schlüssel
+  entfernen.
 
 ---
 
@@ -411,59 +410,67 @@ online/css/style.css          Gestaltung (Papier-Optik, hell und dunkel)
 online/js/app.js              Prüfen, Klangsuche, Wortvorhersage, Vorlesen,
                               KI, Teilen, Einstellungen
 online/js/systempruefer.js    Brücke zur Rechtschreibprüfung von Android
-online/daten/regeln.js        der Wortschatz der Prüfung — dieselbe Datei
-                              liest die LibreOffice-Erweiterung
-online/daten/woerter.txt      355.321 deutsche Wörter: trennt zusammen-
-                              getippte Wörter, trägt Klangsuche und
+online/daten/regeln.js        der Wortschatz der Prüfung
+online/daten/woerter.txt      355.321 deutsche Wörter: trennen zusammen-
+                              getippte Wörter, tragen Klangsuche und
                               Wortvorhersage
 online/sw.js                  Offline-Betrieb im Browser (in der App abgeschaltet)
 online/manifest.webmanifest   Angaben für den Startbildschirm
 online/icon.svg               App-Symbol (Quelle)
-online/icon-maskable.svg      dasselbe Motiv mit Rand — Android schneidet rund zu
+online/icon-maskable.svg      dasselbe Motiv mit Rand, Android schneidet rund zu
 online/icon-*.png             daraus erzeugt, für den Startbildschirm im Browser
 
-linux/                        native GTK-3-App für den PC (eigene README);
-                              Vorlesen über Piper, sonst über spd-say
+android/                      Rahmen für die APK (WebView um dieselbe Web-App)
+linux/                        eigenständige GTK-3-App für den PC (eigene README)
 linux/build-deb.sh            baut das Debian-Paket stevie-schreibhilfe
 stimme-holen.sh               holt Piper und die Stimme „Thorsten" (freiwillig,
                               landet außerhalb des Repos unter ~/.local/share)
-android/                      Rahmen für die APK (WebView um dieselbe Web-App)
-.github/workflows/android.yml  baut auf jedem Zweig, veröffentlicht nur von main
-APK-HERUNTERLADEN.md          Anleitung fürs Handy + Signaturschlüssel
+.github/workflows/            baut APK, Debian-Paket und die Netz-Seite
+APK-HERUNTERLADEN.md          Anleitung fürs Handy und den Signaturschlüssel
+LIESMICH-ORDNER.md            was wo liegt und was man beim Ändern beachten muss
 ```
 
-`online/` ist die **einzige Quelle**: dieselbe Web-App bedient GitHub Pages,
-das Linux-Fenster *und* die APK. Der Android-Build kopiert sie beim Bauen nach
-`assets/www` — der Ordner steht deshalb in `.gitignore` und darf nicht von Hand
-gepflegt werden. Welche Dateien mitkommen, steht als Liste in
-`android/app/build.gradle` unter `copyWebApp`: **eine neue Datei außerhalb von
-`css/`, `js/` und `daten/` muss dort eingetragen werden, sonst fehlt sie in der
-APK.** Der Kopiervorgang hängt an jedem `merge…Assets`, läuft also von selbst
-mit; `./gradlew clean` löscht `assets/www` wieder.
+`online/` ist die **einzige Quelle** für GitHub Pages und die APK. Der
+Android-Build kopiert den Ordner beim Bauen nach `assets/www`. Deshalb steht
+`assets/www` in `.gitignore` und darf nicht von Hand gepflegt werden. Welche
+Dateien mitkommen, steht als Liste in `android/app/build.gradle` unter
+`copyWebApp`. **Eine neue Datei außerhalb von `css/`, `js/` und `daten/` muss
+dort eingetragen werden, sonst fehlt sie in der APK.** Das Kopieren hängt an
+jedem `merge…Assets` und läuft also von selbst mit, `./gradlew clean` löscht
+`assets/www` wieder.
 
-Geladen wird in der App über den `WebViewAssetLoader` unter
-`https://appassets.androidplatform.net` statt über `file://` — nur so gelten
-`localStorage` und die KI-Anfrage als sicherer Ursprung.
+Die Linux-App benutzt die Web-App **nicht**. Sie ist in Python geschrieben
+und trägt die Prüfregeln als eigene Übersetzung. Wörterliste und Wortschatz
+liegen als Kopie in `linux/daten/`. Was das beim Ändern bedeutet, steht in
+[LIESMICH-ORDNER.md](LIESMICH-ORDNER.md).
 
-### Etwas ändern
+In der Android-App wird über den `WebViewAssetLoader` unter
+`https://appassets.androidplatform.net` geladen statt über `file://`. Nur so
+gelten `localStorage` und die KI-Anfrage als sicherer Ursprung.
 
-```bash
-git add -A && git commit -m "Änderung" && git push
-```
+### Etwas ändern und veröffentlichen
 
-Danach passiert von allein:
+Ein Push baut und prüft, veröffentlicht aber nicht jedes Mal:
 
-* **GitHub Pages** aktualisiert sich in ~1 Minute
-* **GitHub Actions** baut eine neue APK und hängt sie an das Release `v1.0` —
-  gleicher Link wie immer, ~3 Minuten
+* **GitHub Pages** zieht nach etwa einer Minute nach, sobald auf `main` etwas
+  unter `online/` geändert wurde.
+* **Die APK** wird auf jedem Zweig gebaut und hängt dann als Artefakt am Lauf.
+  **Ein Release entsteht nur aus einem Tag** wie `v1.0.2`. So gibt es immer
+  genau eine neueste Fassung, und der Download-Link zeigt darauf. Wie man eine
+  Fassung herausgibt, steht in [fdroid/EINREICHEN.md](fdroid/EINREICHEN.md)
+  unter „Bei jeder neuen Fassung".
+* **Das Debian-Paket** baut `.github/workflows/linux-deb.yml` bei Änderungen
+  unter `linux/` oder `online/daten/` und probiert Installieren, Starten und
+  Entfernen aus. Veröffentlicht wird es nicht, es hängt als Artefakt am Lauf.
 
-Der Workflow prüft nach dem Bauen selbst nach, ob `assets/www` wirklich in der
-APK steckt, und bricht sonst ab. Ein früherer Lauf war grün und lieferte
-trotzdem eine leere APK — die App wäre auf dem Handy weiß geblieben.
+Der APK-Workflow prüft nach dem Bauen selbst nach, ob `assets/www` wirklich in
+der APK steckt, und bricht sonst ab. Ein früherer Lauf war grün und lieferte
+trotzdem eine leere APK. Die App wäre auf dem Handy weiß geblieben.
 
 ### Symbole neu erzeugen
 
-Nur nötig, wenn sich `icon.svg` oder `icon-maskable.svg` ändert:
+Nur nötig, wenn sich `icon.svg` oder `icon-maskable.svg` ändert. Im Ordner
+`online/`:
 
 ```bash
 inkscape icon.svg -w 192 -h 192 -o icon-192.png && inkscape icon.svg -w 512 -h 512 -o icon-512.png && inkscape icon-maskable.svg -w 512 -h 512 -o icon-maskable-512.png
@@ -472,12 +479,12 @@ inkscape icon.svg -w 192 -h 192 -o icon-192.png && inkscape icon.svg -w 512 -h 5
 Danach die Zahl in `sw.js` (`schreibhilfe-vN`) hochsetzen, sonst behalten
 bereits installierte Browser-Fassungen die alten Dateien.
 
-**Die Zahl gehört bei jeder Änderung an `online/index.html`, `online/css/`
-oder `online/js/` hoch**
-— der Service Worker liefert sonst weiter aus seinem Zwischenspeicher. In der
-**App** ist er abgeschaltet: Dort liegen die Dateien in der APK, offline ist
-ohnehin alles da, und sein Zwischenspeicher überlebte sonst das App-Update.
-Eine Installation aus der Zeit davor meldet ihn beim ersten Start selbst ab.
+**Dasselbe gilt bei jeder Änderung an `online/index.html`, `online/css/` oder
+`online/js/`.** Sonst liefert der Service Worker weiter aus seinem
+Zwischenspeicher. In der **Android-App** ist er abgeschaltet. Dort liegen die
+Dateien in der APK, offline ist ohnehin alles da, und sein Zwischenspeicher
+würde sonst das App-Update überleben. Eine Installation aus der Zeit davor
+meldet ihn beim ersten Start selbst ab.
 
 ### Am PC ausprobieren
 
@@ -487,32 +494,34 @@ Die Web-App im Browser:
 cd online && python3 -m http.server 8321
 ```
 
-Dann <http://localhost:8321> öffnen. Das `cd` muss sein — die Seite liegt in
+Dann <http://localhost:8321> öffnen. Das `cd` muss sein. Die Seite liegt in
 `online/`, vom Wurzelverzeichnis aus käme nur eine Ordnerliste.
 
 ### In einen freien App-Laden
 
-Die Beschreibungen und Bilder liegen unter `fastlane/metadata/android/` — auf
+Beschreibungen und Bilder liegen unter `fastlane/metadata/android/`, auf
 Deutsch und Englisch, wie es beide Läden erwarten.
 
-Drei Wege, in [fdroid/EINREICHEN.md](fdroid/EINREICHEN.md) ausführlich:
+Es gibt drei Wege, ausführlich beschrieben in
+[fdroid/EINREICHEN.md](fdroid/EINREICHEN.md):
 
-* **IzzyOnDroid** — nimmt die selbst signierte APK aus den Releases. Antrag
-  über Codeberg, dafür genügen Name, E-Mail und Passwort.
-* **F-Droid** — größerer Katalog, baut aber selbst mit eigener Signatur, und
-  der Antrag läuft über GitLab, das inzwischen eine Kreditkarte zur Prüfung
-  verlangt.
-* **Obtainium** — kein Laden, kein Konto: Die App holt Updates direkt aus den
-  GitHub-Releases. Funktioniert sofort.
+* **IzzyOnDroid** nimmt die selbst signierte APK aus den Releases. Der Antrag
+  läuft über Codeberg, dafür genügen Name, E-Mail und Passwort.
+* **F-Droid** hat den größeren Katalog, baut aber selbst mit eigener
+  Signatur. Der Antrag läuft über GitLab, das inzwischen eine Kreditkarte zur
+  Prüfung verlangt.
+* **Obtainium** ist kein Laden und braucht kein Konto. Die App holt Updates
+  direkt aus den GitHub-Releases und funktioniert sofort.
 
 Wichtig für jede neue Fassung: `versionCode` und `versionName` stehen fest in
-`android/app/build.gradle`, nicht nur in einer Umgebungsvariablen — F-Droid
-baut ohne die. Ein Eintrag unter `fastlane/.../changelogs/<versionCode>.txt`
-erscheint im Laden als „Was ist neu".
+`android/app/build.gradle` und nicht nur in einer Umgebungsvariablen, denn
+F-Droid baut ohne die. Ein Eintrag unter
+`fastlane/.../changelogs/<versionCode>.txt` erscheint im Laden als „Was ist
+neu".
 
 ### Signaturschlüssel
 
-Liegt außerhalb des Repos unter `~/schreibhilfe-signatur/` und ist als vier
-Secrets im Repo hinterlegt. **Die `.jks`-Datei gut sichern** — geht sie
+Er liegt außerhalb des Repos unter `~/schreibhilfe-signatur/` und ist als vier
+Secrets im Repo hinterlegt. **Die `.jks`-Datei gut sichern.** Geht sie
 verloren, lässt sich nie wieder ein Update über eine bestehende Installation
 legen. Einzelheiten in [APK-HERUNTERLADEN.md](APK-HERUNTERLADEN.md).

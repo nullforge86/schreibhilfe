@@ -1,17 +1,15 @@
 name: Android-App bauen (APK)
 
-# Baut aus der Web-App im Wurzelverzeichnis eine installierbare Android-APK.
+# Baut aus der Web-App in online/ eine installierbare Android-APK.
 #
-# Gebaut und geprüft wird auf JEDEM Zweig — ein Vorschlag soll durchgerechnet
-# sein, bevor er zusammengeführt wird. Veröffentlicht wird die APK aber nur
-# von „main" und von Versions-Tags: Am Download-Link in der README hängt die
-# Fassung, die jemand auf sein Handy lädt. Da darf kein Zweig-Bau landen, der
-# vielleicht nie zusammengeführt wird.
+# Gebaut und geprüft wird auf JEDEM Zweig, denn ein Vorschlag soll
+# durchgerechnet sein, bevor er zusammengeführt wird. Die APK hängt dann unter
+# „Artefakte" am Lauf selbst.
 #
-# Vom Zweig gibt es die APK trotzdem — unter „Artefakte" beim Lauf selbst.
-#
-# Nach jedem Push auf „main" hängt die fertige APK am Release „v1.0" — der
-# Download-Link bleibt dabei immer derselbe (siehe APK-HERUNTERLADEN.md).
+# Veröffentlicht wird nur aus einem Versions-Tag (v*). Am Download-Link in der
+# README hängt die Fassung, die jemand auf sein Handy lädt, und der Link
+# /releases/latest/download/schreibhilfe.apk zeigt immer auf das neueste
+# Release (siehe APK-HERUNTERLADEN.md und unten beim Schritt „Release").
 
 on:
   push:

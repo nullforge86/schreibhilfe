@@ -19,8 +19,8 @@ Was dieser Mensch schreibt und einstellt, liegt je nach Art des Starts:
     in ~/.local/share/schreibhilfe/. Ins Installationsverzeichnis wird nie
     geschrieben.
 
-Die Datei „einstellungen.json“ hat dasselbe Format wie die der LibreOffice-
-Erweiterung, die ~/.config/schreibhilfe/ liest; installiert teilen sich beide.
+Die Datei „einstellungen.json“ hat dasselbe Format wie die der früheren
+LibreOffice-Erweiterung, damit vorhandene Einstellungen weiter gelten.
 """
 
 import os

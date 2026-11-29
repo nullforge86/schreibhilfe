@@ -1,23 +1,19 @@
 # -*- coding: utf-8 -*-
 """
-Die Prüfung ohne Internet — Wort für Wort dieselbe wie in js/app.js.
-
-(Linux-Fassung: Abschrift von libreoffice/schreibhilfe/pruefung.py, damit die
-native Anwendung ohne die LibreOffice-Erweiterung auskommt. Geändert ist nur,
-wo Wortschatz und Wörterliste gesucht werden: im eigenen Ordner linux/daten/.
-Dass Regeln und Daten nicht vom Original abweichen, prüft
-linux/tests/test_dienste.py.)
+Die Prüfung ohne Internet. Sie soll genau dasselbe finden wie online/js/app.js.
 
 Das ist eine Übersetzung, keine Neuerfindung: dieselben Listen, dieselben
-Muster, dieselbe Reihenfolge, dieselben Begründungen. Beide Fassungen werden
-gegeneinander geprüft (siehe libreoffice/vergleiche.py); was hier anders
-herauskäme, wäre ein Fehler.
+Muster, dieselbe Reihenfolge, dieselben Begründungen. Was hier anders
+herauskäme als im Browser, wäre ein Fehler. Einen automatischen Vergleich mit
+app.js gibt es nicht mehr (er lag in der entfernten LibreOffice-Erweiterung,
+aus der diese Datei stammt). Wer hier eine Regel ändert, ändert sie in app.js
+mit, siehe LIESMICH-ORDNER.md.
 
-Den Wortschatz trägt diese Datei nicht mehr selbst: Er steht einmal in
-online/daten/regeln.js und wird von dort gelesen — von hier wie von app.js.
-Eine Abschrift kann auseinanderlaufen, eine Datei nicht. Was hier bleibt, sind
-die Regeln selbst; die tragen Baustücke als Code und lassen sich nicht als
-Daten hinschreiben.
+Den Wortschatz trägt diese Datei nicht selbst. Er steht in linux/daten/regeln.js,
+einer Kopie von online/daten/regeln.js, die auch app.js liest.
+test_daten_gleich_wie_online in linux/tests/test_dienste.py meldet, wenn die
+Kopie abweicht. Was hier bleibt, sind die Regeln selbst. Die tragen Baustücke
+als Code und lassen sich nicht als Daten hinschreiben.
 
 Wo JavaScript und Python auseinandergehen, steht es im Kommentar dabei.
 """

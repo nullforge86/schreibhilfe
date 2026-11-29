@@ -3620,7 +3620,7 @@ function zeigeModellHinweis(nichtsGefunden) {
       'Diese App läuft aus dem Netz, und Chrome lässt Netz-Seiten nicht an '
       + 'Dienste auf dem eigenen Rechner heran. Die Modelle von diesem Rechner '
       + 'stehen deshalb nur zur Wahl, wenn die App vom eigenen Rechner geladen '
-      + 'wird — oder in Firefox, der diese Sperre nicht kennt. In LibreOffice '
+      + 'wird — oder in Firefox, der diese Sperre nicht kennt. In der Linux-App '
       + 'geht es immer.';
     return;
   }

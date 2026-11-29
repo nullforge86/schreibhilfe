@@ -2,12 +2,14 @@
    Der gemeinsame Wortschatz der Prüfung — EINE Quelle für beide Fassungen.
 
    Dieselben Wörter braucht die App im Browser (online/js/app.js) und die
-   Erweiterung für LibreOffice (libreoffice/schreibhilfe/pruefung.py). Solange
-   jede Seite ihre eigene Abschrift trug, liefen sie auseinander, ohne dass es
-   auffiel: FOLGT_NEBENSATZ stand in Python mit dreizehn Wörtern mehr da als in
-   JavaScript — seit dem Tag, an dem die Übersetzung angelegt wurde, und der
-   Vergleich in libreoffice/vergleiche.py lief trotzdem grün durch, weil keiner
-   seiner Sätze diese Wörter benutzte.
+   Linux-App (linux/services/pruefung.py). Solange jede Seite ihre eigene
+   Abschrift trug, liefen sie auseinander, ohne dass es auffiel: FOLGT_NEBENSATZ
+   stand in Python mit dreizehn Wörtern mehr da als in JavaScript, seit dem Tag,
+   an dem die Übersetzung angelegt wurde. Der damalige Vergleich lief trotzdem
+   grün durch, weil keiner seiner Sätze diese Wörter benutzte.
+
+   Die Linux-App liest eine Kopie dieser Datei aus linux/daten/. Nach jeder
+   Änderung hierher kopieren, sonst schlägt test_daten_gleich_wie_online an.
 
    Zwei Abschriften bleiben nur gleich, solange jemand danebensteht. Eine Datei
    kann gar nicht erst auseinanderlaufen.
@@ -23,9 +25,8 @@
    selbst mit „|“ zusammen.
 
    NICHT hier: die Regeln selbst. Die tragen Baustücke und Prüfungen als Code
-   und lassen sich nicht als Daten hinschreiben — sie stehen weiter auf beiden
-   Seiten und werden weiter von libreoffice/vergleiche.py gegeneinander
-   gehalten.
+   und lassen sich nicht als Daten hinschreiben. Sie stehen weiter auf beiden
+   Seiten und müssen von Hand gleich gehalten werden (siehe LIESMICH-ORDNER.md).
    ========================================================================== */
 const REGELDATEN =
 {

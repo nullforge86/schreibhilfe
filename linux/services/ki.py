@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """Die KI-Wege: Anthropic übers Netz oder Ollama auf diesem Rechner.
 
-Die Anweisungen sind Wort für Wort dieselben wie in online/js/app.js und in der
-LibreOffice-Erweiterung — was am Handy gilt, gilt hier auch. Wer eine ändert,
-ändert damit beide Wege; tests/test_ki.py hält sie gegen das Original.
+Die Anweisungen sind Wort für Wort dieselben wie in online/js/app.js: Was am
+Handy gilt, gilt hier auch. Wer eine ändert, ändert damit beide KI-Wege, muss
+sie aber in app.js von Hand mitändern. Ein automatischer Vergleich fehlt.
 
 Die Aufrufe blockieren (bis zu zehn Minuten bei Ollama ohne Grafikkarte) und
 gehören deshalb in einen Hintergrundfaden, nie in den Hauptfaden der Oberfläche.

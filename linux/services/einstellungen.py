@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """Einstellungen und Gedächtnis.
 
-Gelesen und geschrieben wird dieselbe Datei wie in der LibreOffice-Erweiterung
-(~/.config/schreibhilfe/einstellungen.json), im selben Format: Wer dort schon
-einen Schlüssel eingetragen oder Wörter gelernt hat, findet sie hier wieder.
-Der Sicherungs-Text ist wortgleich mit dem der Handy-App.
+Installiert liegt alles in ~/.config/schreibhilfe/einstellungen.json, im Format
+der früheren LibreOffice-Erweiterung: Wer dort schon einen Schlüssel eingetragen
+oder Wörter gelernt hat, findet sie hier wieder. Der Sicherungs-Text ist
+wortgleich mit dem der Handy-App.
 
-Was nur dieses Fenster betrifft (Schrift, Hell/Dunkel, Stimme), liegt in
-linux.json daneben — LibreOffice stutzt die gemeinsame Datei beim Schreiben auf
-die Felder zurück, die es kennt.
+Was nur dieses Fenster betrifft (Schrift, Hell/Dunkel, Stimme), liegt getrennt
+in linux.json daneben. Das stammt aus der Zeit, als die LibreOffice-Erweiterung
+dieselbe Datei schrieb und dabei alle Felder wegließ, die sie nicht kannte.
 """
 
 import copy

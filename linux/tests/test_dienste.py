@@ -3,7 +3,6 @@
     python3 -m unittest discover -s linux/tests -t linux -v
 """
 
-import ast
 import json
 import os
 import subprocess
@@ -67,23 +66,6 @@ class TestPruefung(unittest.TestCase):
         funde = pruefung.finde_probleme("Du kanst das.", gelernt)
         self.assertTrue(any(f["alt"] == "kanst" and f["neu"] == "kannst" for f in funde))
 
-    def test_gleich_wie_libreoffice(self):
-        """Die Abschrift darf nicht still vom Original abweichen."""
-        original = os.path.join(WURZEL, "libreoffice", "schreibhilfe", "pruefung.py")
-        if not os.path.isfile(original):
-            self.skipTest("LibreOffice-Ordner fehlt")
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("pruefung_lo", original)
-        lo = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(lo)
-        lo.lade_woerter(os.path.join(WURZEL, "online", "daten", "woerter.txt"))
-        saetze = ["Wir hat ein Problem. glaube das wird gut", "Ihr seit nett, und du hast recht wie ich.",
-                  "Das ist ambesten  so,aber nicht immer.", "kwalitaet ist wichtig, weil es gibt viele Fehler",
-                  "Er könnten das, sie machen es, ich glaube dass es geht."]
-        for satz in saetze:
-            self.assertEqual(pruefung.finde_probleme(satz), lo.finde_probleme(satz), satz)
-
-
 class TestKlang(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -106,22 +88,6 @@ class TestKlang(unittest.TestCase):
 
 
 class TestKi(unittest.TestCase):
-    def test_anweisungen_wortgleich_mit_libreoffice(self):
-        quelle = os.path.join(WURZEL, "libreoffice", "schreibhilfe", "schreibhilfe.py")
-        if not os.path.isfile(quelle):
-            self.skipTest("LibreOffice-Ordner fehlt")
-        with open(quelle, encoding="utf-8") as f:
-            baum = ast.parse(f.read())
-        werte = {}
-        for knoten in baum.body:
-            if isinstance(knoten, ast.Assign) and isinstance(knoten.targets[0], ast.Name):
-                if knoten.targets[0].id in ("EMPFAENGER", "VORSCHLAG_BAUPLAN", "PREISE", "ZETTEL_GRENZE"):
-                    werte[knoten.targets[0].id] = ast.literal_eval(knoten.value)
-        self.assertEqual(ki.EMPFAENGER, werte["EMPFAENGER"])
-        self.assertEqual(ki.VORSCHLAG_BAUPLAN, werte["VORSCHLAG_BAUPLAN"])
-        self.assertEqual(ki.PREISE, werte["PREISE"])
-        self.assertEqual(ki.ZETTEL_GRENZE, werte["ZETTEL_GRENZE"])
-
     def test_korrektur_enthaelt_empfaenger_zettel_steckbrief(self):
         text = ki.ki_korrektur("Amt", "Widerspruch", " Steckbrief.")
         self.assertIn("Behörde", text)

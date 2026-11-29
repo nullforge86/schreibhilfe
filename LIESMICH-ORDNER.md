@@ -1,68 +1,101 @@
 # Was liegt wo
 
-Ein Projekt, drei Wege — und jeder hat seinen eigenen Ordner:
+Ein Projekt, drei Wege zum Benutzer, und jeder hat seinen eigenen Ordner:
 
-    online/       Handy und PC-Browser (das, was im Netz steht)
-    android/      der Rahmen um die App herum, daraus wird die APK
-    linux/        derselbe Rahmen für den PC — ein Fenster ohne Browser
-    libreoffice/  die Erweiterung für Writer
-    .github/      die Abläufe, die APK und Netz-Seite bauen
+    online/       Handy-Browser und PC-Browser (das, was im Netz steht)
+    android/      der Rahmen um die Web-App, daraus wird die APK
+    linux/        eigenständige App für den PC, ohne Browser
+    fastlane/     Beschreibungen und Bilder für die App-Läden
+    fdroid/       Bauanleitung und Antrag für F-Droid und IzzyOnDroid
+    entwurf/      der Layout-Entwurf als HTML, wird nicht ausgeliefert
+    .github/      die Abläufe, die APK, Debian-Paket und Netz-Seite bauen
 
-## online/ — die App selbst
-Handy und PC-Browser benutzen dieselben Dateien. Nichts davon liegt doppelt.
+## online/: die Web-App
+
+Handy-App und Browser benutzen dieselben Dateien. Nichts davon liegt doppelt.
 
     online/index.html            die Oberfläche
     online/css/style.css         das Aussehen
     online/js/app.js             die ganze Arbeit: Prüfer, KI, Gedächtnis, Kosten
     online/js/systempruefer.js   Brücke zum Rechtschreibprüfer von Android
-    online/sw.js                 damit die App ohne Internet startet
+    online/sw.js                 damit die Seite ohne Internet startet
     online/manifest.webmanifest  Name und Symbole der App
-    online/daten/woerter.txt     die deutsche Wörterliste — die EINE Quelle
-    online/daten/regeln.js       der Wortschatz der Prüfung — die EINE Quelle
+    online/daten/woerter.txt     die deutsche Wörterliste, die EINE Quelle
+    online/daten/regeln.js       der Wortschatz der Prüfung, die EINE Quelle
 
-Dieser Ordner — und nur dieser — wird im Netz veröffentlicht, unter
-https://nullforge86.github.io/schreibhilfe/ . Dafür sorgt
-`.github/workflows/seite.yml`. Was hier nicht drinliegt, ist im Netz nicht
-zu haben: Deshalb wohnt auch `daten/` mit hier drin.
+Dieser Ordner, und nur dieser, wird im Netz veröffentlicht, unter
+<https://nullforge86.github.io/schreibhilfe/>. Dafür sorgt
+`.github/workflows/seite.yml`. Was hier nicht drinliegt, gibt es im Netz
+nicht. Deshalb wohnt auch `daten/` mit hier drin.
 
-## Nur Android
-    android/              der Kotlin-Rahmen um die App herum
+## android/: nur die APK
 
-Die App wird beim Bauen aus `online/` nach
-`android/app/src/main/assets/www/` kopiert.
-Dieser Ordner ist von git ausgenommen; im Projekt liegt die App kein
-zweites Mal.
+    android/              der Kotlin-Rahmen um die Web-App
 
-## Nur Linux
-    linux/                   native GTK-3-App (Python), eigene README
+Die Web-App wird beim Bauen aus `online/` nach
+`android/app/src/main/assets/www/` kopiert. Dieser Ordner ist von git
+ausgenommen, im Projekt liegt die App kein zweites Mal.
+
+## linux/: die PC-App
+
+    linux/                   GTK-3-App in Python, eigene README
+    linux/daten/             Kopie von online/daten/
     linux/build-deb.sh       baut das Debian-Paket stevie-schreibhilfe
     linux/debian/            Paketbeschreibung für debhelper
     linux/run-app.sh         startet die App aus dem Ordner, schreibt den Menüeintrag neu
+    linux/diktat-einrichten.sh   richtet das Diktieren ein (außerhalb des Repos)
 
-Kein Browser, kein Server. Wörterliste und Regeln liegen als Kopie in
-`linux/daten/`; ein Test meldet, wenn sie von `online/daten/` abweichen.
+Kein Browser, kein Server. Die Linux-App benutzt die Web-App nicht, sie hat
+ihre eigene Oberfläche und ihre eigene Prüfung in Python.
 
-## Nur LibreOffice
-    libreoffice/schreibhilfe/schreibhilfe.py   Menü, Fenster, KI
-    libreoffice/schreibhilfe/pruefung.py       der Prüfer ohne Internet
-    libreoffice/schreibhilfe/tafel.py          die Tafel unten am Fenster
-    libreoffice/schreibhilfe/*.xcu             meldet Menü und Befehle an
-    libreoffice/bauen.sh                       packt schreibhilfe.oxt
-    libreoffice/vergleiche.py / .js            hält beide Prüfer gleich
-    libreoffice/vergleiche-anweisungen.py      hält beide KI-Anweisungen gleich
-    libreoffice/anweisungen.js                 liefert dafür die App-Seite
+## Vorsicht: Regeln und KI-Anweisungen stehen doppelt da
 
-`bauen.sh` holt Wörterliste und Wortschatz beim Packen aus `online/daten/`
-und löscht sie danach wieder — ein Stand, keine Kopie.
+Es gibt zwei Prüfer: den in JavaScript (`online/js/app.js`) für Browser und
+Handy, und den in Python (`linux/services/pruefung.py`) für den PC. Beide
+sollen genau dasselbe finden. Was das heißt, hängt davon ab, was man ändert.
+
+**Der Wortschatz** (Wörterbuch, Wortgruppen, Nebensatzwörter, Zeitwortformen)
+steht einmal in `online/daten/regeln.js`. JavaScript liest die Datei über ein
+`<script>`-Element, Python schneidet den Rumpf heraus und gibt ihn an
+`json.loads`. Die Linux-App trägt eine Kopie in `linux/daten/`, damit das
+Debian-Paket ohne `online/` auskommt. Wer ein Wort hinzufügt, ändert
+`online/daten/regeln.js` und kopiert die Datei danach:
+
+    cp online/daten/regeln.js online/daten/woerter.txt linux/daten/
+
+Vergisst man das, schlägt `test_daten_gleich_wie_online` in
+`linux/tests/test_dienste.py` an, und mit ihm der Bau auf GitHub.
+
+Wie nötig die eine Quelle war, hat sich gezeigt, als früher zwei Abschriften
+verglichen wurden. `FOLGT_NEBENSATZ` stand in Python mit dreizehn Wörtern mehr
+da als in JavaScript, seit dem Tag, an dem die Übersetzung angelegt wurde.
+Über 7183 Prüfsätze gemessen waren das 1644 Sätze, in denen die beiden
+Fassungen etwas anderes fanden. Der damalige Vergleich mit 56 Sätzen lief die
+ganze Zeit grün durch, weil keiner davon diese Wörter benutzte.
+
+**Die Regeln selbst** stehen zweimal da, als JavaScript in `app.js` und als
+Python in `linux/services/pruefung.py`. Sie bestehen aus Code und lassen sich
+nicht als Daten hinschreiben. Dasselbe gilt für die **KI-Anweisungen** und die
+sechs Empfänger bei „Für wen?": einmal in `app.js`, einmal in
+`linux/services/ki.py`. Ein verlorenes Leerzeichen klebt zwei Sätze zusammen,
+ein geändertes Wort lässt den PC anders korrigieren als das Handy. Beides
+sieht man einer Anweisung nicht an.
+
+**Wer eine Regel oder eine Anweisung ändert, muss sie an BEIDEN Stellen
+ändern.** Einen automatischen Vergleich zwischen JavaScript und Python gibt es
+zurzeit nicht. Die Werkzeuge dafür lagen in der früheren
+LibreOffice-Erweiterung und sind mit ihr verschwunden. Die Tests in
+`linux/tests/` prüfen nur die Python-Seite für sich. Also nach jeder Änderung
+denselben Satz in beiden Fassungen ausprobieren und für die Python-Seite einen
+Satz in die Tests legen, der die Regel auch trifft.
 
 ## Zwei Wege zur KI, eine Anweisung
 
 Die drei KI-Knöpfe fragen wahlweise Anthropic übers Netz oder **Ollama** auf
-dem eigenen Rechner. Was gefragt wird, ist in beiden Fällen dasselbe: Die
+dem eigenen Rechner. Was gefragt wird, ist in beiden Fällen dasselbe. Die
 Weiche sitzt tief, in `frage_ki` (Python) und `kiAnfrage` (JavaScript), erst
 hinter dem Bauen der Anweisung. Wer eine Anweisung ändert, ändert damit beide
-Wege — und `vergleiche-anweisungen.py` prüft weiter nur die eine Frage, die
-zählt: ob PC und Handy dasselbe sagen.
+Wege.
 
 Was sich unterscheidet, steht in der jeweiligen Funktion:
 
@@ -71,83 +104,36 @@ Was sich unterscheidet, steht in der jeweiligen Funktion:
 
 Drei Eigenheiten von Ollama, die im Code begründet stehen:
 
-* **„think": false** — Denkmodelle grübeln sonst minutenlang. Gemessen: drei
+* **„think": false.** Denkmodelle grübeln sonst minutenlang. Gemessen: drei
   Minuten mit, neunzehn Sekunden ohne, gleiches Ergebnis.
 * **Code-Modelle sinken in der Liste nach unten.** Alphabetisch stünde
-  `codellama` ganz oben und damit als Vorauswahl da.
-* **Die Modellliste kommt vom Dienst**, nie aus dem Code — sonst wäre sie
+  `codellama` ganz oben und wäre damit vorausgewählt.
+* **Die Modellliste kommt vom Dienst**, nie aus dem Code. Sonst wäre sie
   falsch, sobald jemand ein Modell holt oder löscht.
 
-Es gibt **keine** zweite Einstellung „woher kommt die KI?". Am Modellnamen
-hängt alles: Was mit `ollama:` anfängt, läuft hier. Eine eigene Frage wäre
-eine Frage zu viel — und zwei Einstellungen, die sich widersprechen können,
-sind eine Fehlerquelle mehr.
-
-## Vorsicht: der Prüfer steht halb doppelt da
-
-**Der Wortschatz nicht mehr.** Wörterbuch, Wortgruppen, Nebensatzwörter,
-Zeitwortformen — alles steht einmal in `online/daten/regeln.js`, und beide
-Seiten lesen von dort. JavaScript über ein `<script>`-Element, Python über
-`json.loads`. Wer ein Wort hinzufügt, fügt es einmal hinzu.
-
-Dass das nötig war, hat sich gezeigt, als die beiden Abschriften verglichen
-wurden: `FOLGT_NEBENSATZ` stand in Python mit dreizehn Wörtern mehr da als in
-JavaScript — seit dem Tag, an dem die Übersetzung angelegt wurde. Über 7183
-Prüfsätze gemessen waren das 1644 Sätze, in denen die beiden Fassungen etwas
-anderes fanden. `vergleiche.py` lief die ganze Zeit grün durch, weil keiner
-seiner 56 Sätze diese Wörter benutzte.
-
-**Die Regeln selbst stehen weiter doppelt da** — einmal als JavaScript in
-`online/js/app.js`, einmal als Python in `libreoffice/schreibhilfe/pruefung.py`.
-Sie tragen Baustücke und Prüfungen als Code und lassen sich nicht als Daten
-hinschreiben. LibreOffice führt kein JavaScript aus, deshalb geht es nicht
-anders. Auch die KI-Anweisungen und die sechs Empfänger gibt es zweimal.
-
-**Wer eine REGEL ändert, muss sie an BEIDEN Stellen ändern.**
-
-Danach prüfen, ob beide noch dasselbe finden:
-
-    cd libreoffice && python3 vergleiche.py
-
-Und daran denken, was der Fund oben zeigt: Grün heißt nur, dass die 56 Sätze
-nichts gemerkt haben. Wer eine Regel anfasst, legt einen Satz dazu, der sie
-auch trifft.
-
-**Dasselbe gilt für die KI-ANWEISUNGEN.** Sie standen jahrelang doppelt da mit
-dem Versprechen „Wort für Wort dieselben", das niemand nachgerechnet hat. Ein
-verlorenes Leerzeichen klebt zwei Sätze zusammen, ein geändertes Wort lässt den
-PC anders korrigieren als das Handy — beides sieht man einer Anweisung nicht
-an. Seit August 2026 gibt es dafür ein eigenes Werkzeug:
-
-    cd libreoffice && python3 vergleiche-anweisungen.py
-
-Es baut jede Anweisung auf beiden Seiten und vergleicht sie zeichengenau: alle
-sechs Empfänger, mit und ohne Zettel, mit und ohne Gedächtnis, dazu das
-Übersetzen und die Frage, welchen Empfänger eine alte Einstellungsdatei
-ergibt. Für die JavaScript-Seite schneidet `anweisungen.js` denselben Bereich
-aus `app.js` heraus, wie es `vergleiche.js` beim Prüfteil tut; die
-Python-Seite lädt `schreibhilfe.py` mit untergeschobenen UNO-Hüllen, damit es
-ohne LibreOffice geht.
+Es gibt **keine** zweite Einstellung „Woher kommt die KI?". Alles hängt am
+Modellnamen: Was mit `ollama:` anfängt, läuft auf dem Rechner. Eine eigene
+Frage wäre eine Frage zu viel, und zwei Einstellungen, die sich widersprechen
+können, sind eine Fehlerquelle mehr.
 
 ## Auf dem PC, außerhalb dieses Ordners
 
     ~/.config/schreibhilfe/einstellungen.json
-        Schlüssel, Empfänger, Gedächtnis, Kostenzähler (nur du: Rechte 600)
+        Schlüssel, Empfänger, Gedächtnis, Kostenzähler (nur du: Rechte 600).
         „modell" trägt seit September 2026 auch lokale Modelle:
         „ollama:qwen3:8b" heißt „läuft auf diesem Rechner".
-        Der Zettel „Worum geht's?" steht NICHT darin — er gehört zum Text
-        und lebt nur, solange die Tafel offen ist.
+        Der Zettel „Worum geht's?" steht NICHT darin. Er gehört zum Text.
 
-    ~/.config/libreoffice/4/user/uno_packages/…
-        die installierte Erweiterung
+    ~/.config/schreibhilfe/linux.json
+        Schrift, Hell/Dunkel, Stimme der Linux-App
+
+    ~/.local/share/schreibhilfe/
+        Text im Feld, Fenstergröße, Piper-Stimmen (piper/),
+        Diktieren (diktat/)
+
+Startet man die Linux-App aus dem Projektordner, liegen Einstellungen und
+Text stattdessen in `linux/benutzer/`, das von git ausgenommen ist. Einzelheiten
+stehen in [linux/README.md](linux/README.md).
 
 Sicherungen des Gedächtnisses landen dort, wo man sie im Datei-Fenster
 hinlegt.
-
-## Erweiterung neu einspielen
-
-LibreOffice ganz schließen, dann:
-
-    cd libreoffice && ./bauen.sh
-    unopkg remove de.schreibhilfe.writer
-    unopkg add libreoffice/schreibhilfe.oxt
