@@ -392,6 +392,13 @@ textarea#text:focus{outline:none}
   #app:focus-within ~ .leiste #ki-hinweis{display:none}
   #app:focus-within ~ .leiste{padding-top:var(--s2);padding-bottom:var(--s2)}
   #app:focus-within ~ .leiste .btn--haupt{min-height:3rem;padding:.6rem}
+
+  /* Ist die Schreibhilfe-Tastatur offen, stehen diese Knöpfe und die Wörter
+     schon in ihr. Mit einer anderen Tastatur bleiben sie, sonst käme man nicht
+     mehr an Prüfen und KI. „Zurückgeben“ hat die Tastatur nicht, das bleibt. */
+  .eigene-tastatur #app:focus-within ~ .leiste .wege,
+  .eigene-tastatur #app:focus-within .vorschlaege,
+  .eigene-tastatur #app:focus-within ~ .leiste:has(#btn-zurueckgeben[hidden]){display:none}
 }
 
 /* Die Leiste über dem Feld: was am Text arbeitet. */

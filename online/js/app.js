@@ -1658,6 +1658,16 @@ function zeigeTastaturStand() {
     { aus: 'Einschalten', an: 'Auswählen', gewaehlt: 'Wechseln' }[stand];
 }
 document.getElementById('btn-tastatur').addEventListener('click', () => window.AndroidBridge.tastaturEinrichten());
+/* Welche Tastatur offen ist, sagt Android der Seite nicht. Aber jede geht mit
+   einer Größenänderung oder einem Antippen des Feldes einher: dann nachsehen. */
+function merkeTastatur() {
+  document.documentElement.classList.toggle('eigene-tastatur',
+    window.AndroidBridge?.tastaturStand?.() === 'gewaehlt');
+}
+merkeTastatur();
+window.addEventListener('resize', merkeTastatur);
+el.text.addEventListener('focus', merkeTastatur);
+
 window.addEventListener('focus', zeigeTastaturStand);
 document.addEventListener('visibilitychange', zeigeTastaturStand);
 
