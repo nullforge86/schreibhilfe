@@ -2422,6 +2422,17 @@ function allesAendern() {
 }
 el.btnAlles.addEventListener('click', allesAendern);
 
+/* Mit offener Tastatur ist der Fuß niedriger (style.css). Nähme schon das
+   Antippen dem Feld den Fokus, klappte er auf, der Knopf rutschte unter dem
+   Finger weg, und der Klick ginge ins Leere. Deshalb bleibt der Fokus erst im
+   Feld; danach machen die Wege, die ein Ergebnis zeigen, die Tastatur zu. */
+document.addEventListener('mousedown', (e) => {
+  if (document.activeElement === el.text && e.target.closest('button')) e.preventDefault();
+});
+for (const knopf of [el.btnPruefen, el.btnAlles, el.btnKorrigieren, el.btnFormulieren]) {
+  knopf.addEventListener('click', () => el.text.blur());
+}
+
 /* „Prüfen“ zeigt jeden Fund als Karte: Man sieht, WAS geändert würde und
    WARUM, und entscheidet Stück für Stück. */
 el.btnPruefen.addEventListener('click', zeigeFunde);
