@@ -11,6 +11,8 @@
   nicht gespeichert.
 * Die Zwischenablage liest die App nur, wenn du auf „Aus der Zwischenablage"
   tippst.
+* Die [Tastatur](tastatur.md) liest beim Tippen nur das Stück vor dem Zeiger,
+  den ganzen Text nur auf Knopfdruck, und in Passwortfeldern nichts.
 * Der API-Schlüssel bleibt auf dem Gerät. Am PC liegt er in einer Datei, die
   nur du lesen kannst. In den Sicherungs-Text fürs Gedächtnis kommt er nicht.
 * „Löschen" räumt das Schreibfeld, im Zahnrad lässt sich der Schlüssel

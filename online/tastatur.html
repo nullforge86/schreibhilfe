@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Schreibhilfe-Tastatur</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/tastatur.css">
+</head>
+<!-- Die Tastatur der Android-App. Tastatur.kt zeigt diese Seite dort an, wo
+     sonst Gboard steht, und reicht ihr das Textfeld der fremden App herein.
+     Prüfung und KI kommen aus denselben Dateien wie in der App. -->
+<body class="tastatur">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-kacheln" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></g></symbol>
+  <symbol id="i-mikro"   viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></symbol>
+  <symbol id="i-hoch"    viewBox="0 0 24 24"><path d="M12 4l8 9h-4.5v6h-7v-6H4z"/></symbol>
+  <symbol id="i-weg"     viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></symbol>
+  <symbol id="i-zeile"   viewBox="0 0 24 24"><path d="M20 6v6H5M9 8l-4 4 4 4"/></symbol>
+  <symbol id="i-senden"  viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-suche"   viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></symbol>
+  <symbol id="i-gesicht" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5a4.2 4.2 0 0 0 7 0M9 9.5v.5M15 9.5v.5"/></symbol>
+  <symbol id="i-check"   viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-ki"      viewBox="0 0 24 24"><path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8zM18.5 15.5v5M16 18h5"/></symbol>
+  <symbol id="i-idee"    viewBox="0 0 24 24"><path d="M9 17.5h6M10 20.5h4M8.8 14.5a6 6 0 1 1 6.4 0c-.5.4-.7 1-.7 1.6h-5c0-.6-.2-1.2-.7-1.6z"/></symbol>
+  <symbol id="i-welt"    viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></symbol>
+  <symbol id="i-regler"  viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-close"   viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<!-- Oben Wörter und Meldungen, darunter die Funktionen. Zwei Zeilen, damit ein
+     Wortvorschlag nie die Knöpfe verdeckt. -->
+<div class="t-leiste t-leiste--woerter" id="t-woerter"></div>
+<div class="t-kopf">
+  <button class="t-rund" id="t-kacheln" aria-label="Schreibhilfe-Knöpfe"><svg class="ic"><use href="#i-kacheln"></use></svg></button>
+  <div class="t-leiste" id="t-leiste"></div>
+  <button class="t-rund t-rund--flaeche" id="t-mikro" aria-label="Spracheingabe"><svg class="ic"><use href="#i-mikro"></use></svg></button>
+</div>
+<div class="t-flaeche" id="t-flaeche"></div>
+<div class="t-auswahl" id="t-auswahl" hidden></div>
+
+<script src="daten/regeln.js"></script>
+<script src="js/grundlage.js"></script>
+<script src="js/pruefung.js"></script>
+<script src="js/ki.js"></script>
+<script src="js/tastatur.js"></script>
+</body>
+</html>

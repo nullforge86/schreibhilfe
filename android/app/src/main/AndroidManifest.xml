@@ -5,6 +5,13 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Damit die Tastatur die Spracheingabe des Handys findet. -->
+    <queries>
+        <intent>
+            <action android:name="android.view.InputMethod" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -57,8 +64,20 @@
             </intent-filter>
         </service>
 
-
-
+        <!-- Die Schreibhilfe als Tastatur. Muss einmal in den Android-
+             Einstellungen eingeschaltet werden; der Weg steht im Zahnrad. -->
+        <service
+            android:name=".Tastatur"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/tastatur" />
+        </service>
 
     </application>
 </manifest>

@@ -5,13 +5,16 @@
    und liefert die alte Fassung weiter aus — die neue Datei liegt auf dem Server
    und kommt trotzdem nie an. Beim Umbau auf das neue Layout ist genau das
    passiert: style.css, index.html und app.js waren neu, die Nummer nicht. */
-const LAGER = 'schreibhilfe-v54';
+const LAGER = 'schreibhilfe-v55';
 
 const DATEIEN = [
   './',
   './index.html',
   './css/style.css',
   './daten/regeln.js',
+  './js/grundlage.js',
+  './js/pruefung.js',
+  './js/ki.js',
   './js/app.js',
   './js/systempruefer.js',
   './icon.svg',

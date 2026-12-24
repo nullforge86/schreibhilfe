@@ -273,6 +273,20 @@
       </div>
     </div>
 
+    <!-- Nur in der Android-App: Einen Browser kann man nicht als Tastatur nehmen. -->
+    <div class="gruppe" id="gruppe-tastatur" hidden>
+      <span class="gruppe__titel">Tastatur</span>
+      <div class="karte">
+        <div class="field">Schreibhilfe-Tastatur
+          <em>Prüfen und KI direkt in WhatsApp, Mail und allen anderen Apps.</em>
+          <p class="hint" id="tastatur-stand"></p>
+          <div class="reihe-klein">
+            <button class="btn btn--klein" id="btn-tastatur" type="button"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="gruppe">
       <span class="gruppe__titel">Beim Schreiben</span>
       <div class="karte">
@@ -351,6 +365,9 @@
 <!-- Der gemeinsame Wortschatz der Prüfung. Muss VOR app.js stehen: app.js
      baut daraus schon beim Laden seine regulären Ausdrücke. -->
 <script src="daten/regeln.js"></script>
+<script src="js/grundlage.js"></script>
+<script src="js/pruefung.js"></script>
+<script src="js/ki.js"></script>
 <script src="js/app.js"></script>
 <script src="js/systempruefer.js"></script>
 </body>

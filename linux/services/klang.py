@@ -2,7 +2,7 @@
 """Wortvorschläge: Fortsetzen, Verbessern und Suchen nach dem Klang.
 
 Übersetzung von koelnerPhonetik, klingtWie, vorschlaegeFuer und faengtAnMit aus
-online/js/app.js — dieselben Regeln, dieselbe Reihenfolge. Die Vorschläge sind
+online/js/pruefung.js — dieselben Regeln, dieselbe Reihenfolge. Die Vorschläge sind
 Angebote, keine Funde: Der Klang findet mehr, aber auch mehr daneben. Die
 Prüfung (pruefung.py) bleibt deshalb so eng, wie sie ist.
 """

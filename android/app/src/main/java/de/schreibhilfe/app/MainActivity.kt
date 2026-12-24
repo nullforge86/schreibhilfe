@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -47,6 +48,9 @@ class MainActivity : AppCompatActivity() {
     private var uebergebenerText: String? = null
     private var seiteFertig = false
 
+    /** Kommt der Aufruf vom Knopf „Einstellungen“ der Tastatur? */
+    private var willEinstellungen = false
+
     private val startAdresse = "https://appassets.androidplatform.net/assets/www/index.html"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,6 +65,7 @@ class MainActivity : AppCompatActivity() {
 
         richteWebViewEin()
         uebergebenerText = leseTextAus(intent)
+        willEinstellungen = savedInstanceState == null && intent?.action == EINSTELLUNGEN
         /* Nach einem Update muss der Zwischenspeicher der Web-Ansicht weg.
            Sonst liefert er weiter die alten Dateien aus der vorigen Fassung —
            die neue APK ist installiert, und auf dem Bildschirm ändert sich
@@ -99,6 +104,11 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(neuerIntent: Intent) {
         super.onNewIntent(neuerIntent)
         setIntent(neuerIntent)
+        if (neuerIntent.action == EINSTELLUNGEN) {
+            willEinstellungen = true
+            if (seiteFertig) oeffneEinstellungen()
+            return
+        }
         val text = leseTextAus(neuerIntent) ?: return
         uebergebenerText = text
         if (seiteFertig) reicheTextHinein(text)
@@ -175,6 +185,7 @@ class MainActivity : AppCompatActivity() {
                 reicheSystemfarbenHinein()
                 reicheRueckgabeHinein()
                 uebergebenerText?.let { reicheTextHinein(it); uebergebenerText = null }
+                if (willEinstellungen) oeffneEinstellungen()
             }
         }
     }
@@ -217,6 +228,11 @@ class MainActivity : AppCompatActivity() {
             "window.dispatchEvent(new Event('rueckgabe'));",
             null
         )
+    }
+
+    private fun oeffneEinstellungen() {
+        willEinstellungen = false
+        webView.evaluateJavascript("document.getElementById('btn-settings').click();", null)
     }
 
     /** Schreibt den übergebenen Text ins Schreibfeld der Web-App. */
@@ -401,6 +417,25 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** Die Tastatur: „aus“, „an“ (eingeschaltet) oder „gewaehlt“ (in Benutzung). */
+        @JavascriptInterface
+        fun tastaturStand(): String {
+            val gewaehlt = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+            if (gewaehlt?.startsWith("$packageName/") == true) return "gewaehlt"
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            return if (imm.enabledInputMethodList.any { it.packageName == packageName }) "an" else "aus"
+        }
+
+        /** Einschalten und auswählen kann nur der Mensch selbst, in Androids eigenen Fenstern. */
+        @JavascriptInterface
+        fun tastaturEinrichten() {
+            val stand = tastaturStand()
+            runOnUiThread {
+                if (stand == "aus") oeffneAussen(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
+                else (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
+            }
+        }
+
         /** Legt den Text in die Zwischenablage, damit er sich woanders einfügen lässt. */
         @JavascriptInterface
         fun kopieren(text: String) {
@@ -410,5 +445,9 @@ class MainActivity : AppCompatActivity() {
                 ablage.setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name), text))
             }
         }
+    }
+
+    companion object {
+        const val EINSTELLUNGEN = "de.schreibhilfe.app.EINSTELLUNGEN"
     }
 }

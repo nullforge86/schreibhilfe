@@ -10,8 +10,13 @@ die Linux-App ist eigenständig in Python geschrieben.
 online/                       die Web-App, einzige Quelle für Netz-Seite und APK
   index.html                  Aufbau der Seite
   css/style.css               Gestaltung (Papier-Optik, hell und dunkel)
-  js/app.js                   Prüfen, Klangsuche, Wortvorhersage, Vorlesen,
-                              KI, Gedächtnis, Kosten, Teilen, Einstellungen
+  js/grundlage.js             Speicher und Gedächtnis
+  js/pruefung.js              Prüfen, Klangsuche, Wortvorhersage
+  js/ki.js                    KI: Anweisungen, Anfrage, Kosten
+  js/app.js                   die Oberfläche der App
+  tastatur.html, js/tastatur.js, css/tastatur.css
+                              die Android-Tastatur, benutzt dieselben drei
+                              Dateien (grundlage, pruefung, ki)
   js/systempruefer.js         Brücke zur Rechtschreibprüfung von Android
   daten/regeln.js             der Wortschatz der Prüfung, die EINE Quelle
   daten/woerter.txt           355.321 deutsche Wörter: trennen zusammen-

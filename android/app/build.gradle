@@ -59,6 +59,7 @@ tasks.register('copyWebApp', Copy) {
     description = 'Kopiert die Web-App aus online/ in die App-Assets.'
     from("$rootDir/../online") {
         include 'index.html'
+        include 'tastatur.html'
         include 'sw.js'
         include 'manifest.webmanifest'
         include 'icon.svg'

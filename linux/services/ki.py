@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Die KI-Wege: Anthropic übers Netz oder Ollama auf diesem Rechner.
 
-Die Anweisungen sind Wort für Wort dieselben wie in online/js/app.js: Was am
+Die Anweisungen sind Wort für Wort dieselben wie in online/js/ki.js: Was am
 Handy gilt, gilt hier auch. Wer eine ändert, ändert damit beide KI-Wege, muss
 sie aber in app.js von Hand mitändern. Ein automatischer Vergleich fehlt.
 

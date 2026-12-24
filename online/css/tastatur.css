@@ -1,0 +1,111 @@
+/* Die Tastatur. Farben und Fundkarten kommen aus style.css; hier steht nur,
+   was es in der App nicht gibt. Die Höhe gibt Tastatur.kt vor. */
+body.tastatur{
+  --t-taste:#FFFFFF; --t-sonder:#D5DAE0; --t-grund:#E8EBEF;
+  background:var(--t-grund);
+  height:100vh;overflow:hidden;
+  display:flex;flex-direction:column;
+  touch-action:none;-webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+:root[data-theme="dark"] body.tastatur{--t-taste:#3A3D42;--t-sonder:#4A4E55;--t-grund:#1C1E22}
+.tastatur button{font-family:var(--sys);color:var(--ink);cursor:pointer;touch-action:none}
+
+/* Kopfzeile: vier Kästchen, Wörter oder Schnellknöpfe, Mikrofon. */
+.t-kopf{flex:0 0 3rem;display:flex;align-items:center;gap:.25rem;padding:0 .375rem}
+.t-rund{
+  flex:none;width:2.6rem;height:2.6rem;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  border:none;border-radius:var(--r-rund);background:none;
+}
+.t-rund .ic{width:1.45rem;height:1.45rem}
+.t-rund--flaeche{background:var(--t-sonder)}
+.t-rund[aria-pressed="true"]{background:var(--petrol);color:var(--on-petrol)}
+.t-rund:disabled{opacity:.35}
+.t-leiste{
+  flex:1;min-width:0;height:100%;
+  display:flex;align-items:center;gap:.375rem;
+  overflow-x:auto;scrollbar-width:none;
+}
+.t-leiste--woerter{flex:0 0 2.25rem;height:auto;padding:0 .5rem}
+.t-leiste--woerter .t-pille{min-height:1.95rem}
+.t-pille--aus{opacity:.45}
+/* Funktionen: nur Sinnbilder. Den Namen zeigt langes Drücken. */
+.t-funktion{
+  flex:1 0 2.6rem;height:2.75rem;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  border:none;border-radius:var(--r-rund);background:none;
+}
+.t-funktion .ic{width:1.65rem;height:1.65rem}
+.t-funktion:active{background:var(--t-sonder)}
+.t-kopf .t-leiste{gap:0}
+.t-leiste::-webkit-scrollbar{display:none}
+.tastatur .t-leiste button{touch-action:pan-x}
+.t-pille{
+  flex:none;min-height:2.4rem;padding:0 .8rem;
+  border:none;border-radius:var(--r-knopf);
+  background:var(--t-taste);font-size:.9rem;font-weight:500;white-space:nowrap;
+}
+.t-pille--erste{background:var(--petrol-container);color:var(--petrol-deep) !important;font-weight:600}
+.t-was{flex:none;font-size:.72rem;color:var(--ink-soft);padding-left:.2rem}
+.t-meldung{flex:1;min-width:0;font-size:.82rem;line-height:1.25;padding:0 .3rem;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t-meldung.gut{color:var(--ok);font-weight:600}
+
+/* Tasten. Die Lücke gehört zur Trefferfläche: Der Knopf füllt seine Zelle, die
+   sichtbare Taste liegt darin. */
+.t-flaeche{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 .125rem .25rem}
+.t-reihe{flex:1;min-height:0;display:flex;justify-content:center}
+.t-taste{
+  flex:1 1 0;min-width:0;padding:.2rem .125rem;
+  border:none;background:none;
+  font-size:1.45rem;line-height:1;position:relative;
+}
+.t-taste > span{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:100%;border-radius:.4rem;background:var(--t-taste);
+}
+.t-taste .ic{width:1.5rem;height:1.5rem}
+.t-taste small{
+  position:absolute;top:.3rem;right:.35rem;
+  font-size:.62rem;color:var(--ink-soft);line-height:1;letter-spacing:.05em;
+}
+.t-taste--sonder > span{background:var(--t-sonder);font-size:1rem}
+.t-taste--enter > span{background:var(--petrol);color:var(--on-petrol);border-radius:1.5rem}
+.t-taste--an > span{background:var(--petrol-container);color:var(--petrol-deep)}
+.t-taste--fest > span{background:var(--petrol);color:var(--on-petrol)}
+.t-taste.gedrueckt > span{filter:brightness(1.35)}
+:root:not([data-theme="dark"]) .t-taste.gedrueckt > span{filter:brightness(.85)}
+.t-rand{flex:.5 1 0}
+.t-leer{font-size:.8rem;color:var(--ink-soft)}
+
+/* Vorschau über dem Finger und die Auswahl beim langen Drücken. */
+.t-auswahl{
+  position:fixed;z-index:5;display:flex;
+  border-radius:.6rem;background:var(--surface);box-shadow:var(--e2);
+  border:1px solid var(--line);pointer-events:none;overflow:hidden;
+}
+.t-auswahl span{
+  min-width:2.5rem;height:2.9rem;padding:0 .3rem;
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;
+}
+.t-auswahl .gewaehlt{background:var(--petrol);color:var(--on-petrol)}
+
+/* Flächen anstelle der Buchstaben: Knöpfe, Listen, Karten, Emoji. */
+.t-rollt{flex:1;min-height:0;overflow-y:auto;padding:.25rem .375rem;touch-action:pan-y}
+.tastatur .t-rollt button{touch-action:pan-y}
+.t-raster{display:grid;grid-template-columns:repeat(3,1fr);gap:.375rem;align-content:start}
+.t-kachel{
+  min-height:3rem;padding:.25rem .4rem;
+  border:none;border-radius:var(--r-knopf);
+  background:var(--t-taste);font-size:.875rem;font-weight:500;line-height:1.2;
+}
+.t-kachel--voll{background:var(--petrol);color:var(--on-petrol) !important}
+.t-kachel[aria-pressed="true"]{background:var(--petrol-container);color:var(--petrol-deep) !important}
+.t-kachel small{display:block;font-size:.7rem;font-weight:400;color:var(--ink-soft)}
+.t-kachel:disabled{opacity:.4}
+.t-karten{display:flex;flex-direction:column;gap:.375rem}
+.t-fuss{flex:0 0 2.9rem;display:flex;gap:.375rem;padding:.25rem .375rem}
+.t-fuss button{flex:1;min-height:0}
+.t-emoji{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.6rem,1fr))}
+.t-emoji button{border:none;background:none;font-size:1.55rem;height:2.7rem;padding:0}

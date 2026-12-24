@@ -92,6 +92,7 @@ drückst und Claude gewählt hast. Einzelheiten stehen unter
 
 - [Aufs Handy installieren](dokumentation/benutzerhandbuch/handy-installieren.md)
 - [Aus WhatsApp und anderen Apps heraus prüfen](dokumentation/benutzerhandbuch/aus-anderen-apps.md)
+- [Die Schreibhilfe-Tastatur (Android)](dokumentation/benutzerhandbuch/tastatur.md)
 - [Prüfen und Wortleiste](dokumentation/benutzerhandbuch/pruefen-und-wortleiste.md)
 - [Vorlesen und Stimmen](dokumentation/benutzerhandbuch/vorlesen.md)
 - [KI: Korrigieren, Formulieren, Übersetzen](dokumentation/benutzerhandbuch/ki.md)
