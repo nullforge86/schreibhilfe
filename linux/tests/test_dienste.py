@@ -44,7 +44,17 @@ class TestPruefung(unittest.TestCase):
         funde = pruefung.finde_probleme("Ich glaube das es gut wird. Ihr seit nett.")
         paare = {(f["alt"], f["neu"]) for f in funde}
         self.assertIn(("glaube das", "glaube, dass"), paare)
-        self.assertIn(("Ihr seit", "ihr seid"), paare)
+        self.assertIn(("Ihr seit", "Ihr seid"), paare)
+
+    def test_seit_seid_behaelt_grossschreibung(self):
+        for satz, alt, neu in (
+                ("Seit ihr morgen da?", "Seit ihr", "Seid ihr"),
+                ("Wo seit ihr morgen?", "seit ihr", "seid ihr"),
+                ("Seit ruhig, bitte.", "Seit ruhig", "Seid ruhig"),
+                ("Seid gestern regnet es.", "Seid ", "Seit "),
+                ("SEID GESTERN REGNET ES.", "SEID ", "SEIT ")):
+            paare = [(f["alt"], f["neu"]) for f in pruefung.finde_probleme(satz, {})]
+            self.assertIn((alt, neu), paare, satz)
 
     def test_richtiger_satz_bleibt_in_ruhe(self):
         self.assertEqual([f for f in pruefung.finde_probleme("Das Buch, das ich gelesen habe, ist gut.")

@@ -43,27 +43,28 @@ const el = {
   zaehler:       $('zaehler'),
   btnLeeren:     $('btn-leeren'),
   btnPruefen:    $('btn-pruefen'),
-  btnKi:         $('btn-ki'),
+  btnAlles:      $('btn-alles'),
   btnZurueck:    $('btn-zurueck'),
   btnZurueckgeben: $('btn-zurueckgeben'),
   btnEinfuegen:  $('btn-einfuegen'),
   status:        $('status'),
   funde:         $('funde'),
-  danach:        $('danach'),
-  kleinReihe:    $('klein'),
+  empfaenger:    $('empfaenger'),
+  zettel:        $('zettel'),
+  kiHinweis:     $('ki-hinweis'),
   ergebnis:      $('ergebnis'),
   btnTeilen:     $('btn-teilen'),
   btnKopieren:   $('btn-kopieren'),
   dlg:           $('dlg-settings'),
-  dlgKi:         $('dlg-ki'),
+  dlgSprachen:   $('dlg-sprachen'),
+  sprachen:      $('sprachen'),
+  btnSprachenZu: $('btn-sprachen-zu'),
   dlgMehr:       $('dlg-mehr'),
   btnMehr:       $('btn-mehr'),
   btnMehrZu:     $('btn-mehr-zu'),
-  btnKiZu:       $('btn-ki-zu'),
   btnKorrigieren: $('btn-korrigieren'),
   btnUebersetzen: $('btn-uebersetzen'),
   btnFormulieren: $('btn-formulieren'),
-  zielsprache:   $('zielsprache'),
   btnSettings:   $('btn-settings'),
   btnSettingsZu: $('btn-settings-zu'),
   apiKey:        $('api-key'),
@@ -94,6 +95,7 @@ const el = {
   vorschlaege:   $('vorschlaege'),
   btnVorlesen:   $('btn-vorlesen'),
   wortVorlesen:  $('wort-vorlesen'),
+  wortLeeren:    $('wort-leeren'),
   gruppeVorlesen: $('gruppe-vorlesen'),
   lesestimme:    $('lesestimme'),
   stimmeHinweis: $('stimme-hinweis'),
@@ -140,6 +142,10 @@ let serverStimmen = [];
 const Stimmbruecke = typeof window.AndroidStimme !== 'undefined' ? window.AndroidStimme : null;
 let brueckeStimmen = [];
 let brueckeLaeuft = false;
+
+/** Rechnet gerade die KI? Das sperrt Knöpfe und wird schon beim Start gefragt —
+    deshalb hier oben. */
+let beschaeftigt = false;
 
 const Speicher = {
   lies(schluessel, ersatz) {
@@ -472,19 +478,33 @@ function textGeaendert() {
   markiereWort();
   // Leeres Feld, nichts zu löschen: dann steht dort auch kein Eimer.
   zeigeEimerAls();
-  if (typeof zeigeEinfuegen === 'function') zeigeEinfuegen();
+  zeigeEinfuegen();
+  aktualisiereKnoepfe();
+}
+
+/* Ohne Text gibt es nichts zu prüfen, zu teilen oder vorzulesen, und solange
+   die KI rechnet, darf nichts dazwischenkommen. Die Knöpfe werden dann grau,
+   bleiben aber an ihrem Platz. */
+function aktualisiereKnoepfe() {
+  const leer = !el.text.value.trim();
+  for (const k of [el.btnPruefen, el.btnAlles, el.btnTeilen, el.btnKopieren,
+                   el.btnZurueckgeben, el.btnUebersetzen]) {
+    k.disabled = leer || beschaeftigt;
+  }
+  const pfeil = zurueckImEimer && vorherigerText !== null;
+  el.btnLeeren.disabled = beschaeftigt || (!el.text.value && !pfeil);
+  el.btnZurueck.disabled = beschaeftigt;
+  el.btnEinfuegen.disabled = beschaeftigt;
+  el.btnVorlesen.disabled = !spricht() && (leer || beschaeftigt);
 }
 /* Nur echtes Tippen löst „input“ aus. Setzt die App den Text selbst (Löschen,
    Ändern, KI), bleibt das Ereignis aus — der Pfeil überlebt also genau die
    Änderung, die er zurücknehmen soll. */
 el.text.addEventListener('input', () => {
+  // Reicht Android neuen Text herein, läge die grüne Ansicht sonst noch darüber.
+  verbergeErgebnis();
   textGeaendert();
   vergissZurueck();
-  /* Wer weiterschreibt, will danach neu prüfen. „Korrigieren" war abgetreten,
-     weil gerade nichts zu tun war — jetzt gibt es wieder etwas. Ohne diese
-     Zeile blieb nach einem fertigen Text nur „Teilen" stehen, und der neu
-     getippte Satz ließ sich nicht mehr prüfen. */
-  zeigeDanach(false);
 });
 textGeaendert();
 
@@ -632,7 +652,6 @@ function vorschlagNehmen(lage, wort) {
   vorschlaegeVerbergen();
   textGeaendert();
   vergissZurueck();
-  zeigeDanach(false);
 }
 
 function vorschlaegeZeichnen() {
@@ -761,9 +780,8 @@ function vorlesenZeigen() {
   el.wortVorlesen.textContent = laeuft ? 'Anhalten' : 'Vorlesen';
   el.btnVorlesen.querySelector('use')?.setAttribute(
     'href', laeuft ? '#i-close' : '#i-laut');
-  el.btnVorlesen.hidden = !kannVorlesen() || (!el.text.value.trim() && !laeuft);
-  el.kleinReihe.hidden = el.btnLeeren.hidden && el.btnZurueck.hidden
-                      && el.btnVorlesen.hidden;
+  el.btnVorlesen.hidden = !kannVorlesen();
+  aktualisiereKnoepfe();
 }
 
 /* ------------------------------------------------------------
@@ -965,9 +983,11 @@ el.btnLeeren.addEventListener('click', () => {
   merkeFuerZurueck(el.text.value, true);
   el.text.value = '';
   Speicher.loesch('zettel');
+  el.zettel.value = '';
+  kiVorschlaege = null;
   textGeaendert();
   el.funde.innerHTML = '';
-  el.status.textContent = 'Text gelöscht. Der Pfeil daneben holt ihn zurück.';
+  melde('Text gelöscht. Der Pfeil oben rechts holt ihn zurück.');
 });
 
 /* ------------------------------------------------------------
@@ -992,23 +1012,22 @@ function merkeFuerZurueck(t, aufDemEimer = false) {
   zeigeEimerAls();
 }
 
-/* Das Bild im Knopf muss sagen, was das Tippen tut — und ob er überhaupt
-   dasteht. Bei leerem Feld gibt es nichts zu löschen; der Eimer bleibt nur,
-   solange er der Rückholpfeil ist, sonst wäre der gelöschte Text mit ihm weg. */
+/* Das Bild im Knopf muss sagen, was das Tippen tut: Eimer oder Rückholpfeil. */
 function zeigeEimerAls() {
   const pfeil = zurueckImEimer && vorherigerText !== null;
   el.btnLeeren.querySelector('use')?.setAttribute('href', pfeil ? '#i-undo' : '#i-trash');
+  el.btnLeeren.classList.toggle('btn--gefahr', !pfeil);
   const was = pfeil ? 'Text zurückholen' : 'Text löschen';
+  el.wortLeeren.textContent = pfeil ? 'Zurückholen' : 'Löschen';
   el.btnLeeren.title = was;
   el.btnLeeren.setAttribute('aria-label', was);
-  el.btnLeeren.hidden = !el.text.value && !pfeil;
-  // Zwei versteckte Knöpfe hinterlassen sonst eine leere Zeile samt Abstand.
-  el.kleinReihe.hidden = el.btnLeeren.hidden && el.btnZurueck.hidden;
-  /* Vorlesen steht in derselben Zeile und entscheidet mit darüber, ob sie
-     überhaupt gebraucht wird. Steht dort nichts als der Lautsprecher, ist
-     das immer noch ein Grund für die Zeile. */
-  if (typeof vorlesenZeigen === 'function') vorlesenZeigen();
-stimmenZeigen();
+  vorlesenZeigen();
+}
+
+/** Die eine Meldezeile. Grün nur, wenn etwas geklappt hat. */
+function melde(text, gut = false) {
+  el.status.textContent = text;
+  el.status.classList.toggle('status--gut', gut);
 }
 
 function holeZurueck() {
@@ -1019,7 +1038,11 @@ function holeZurueck() {
   if (vorherigerText === null) return;
   el.text.value = vorherigerText;
   vorherigerText = null;
-  if (vorherigerZettel) Speicher.schreib('zettel', vorherigerZettel);
+  if (vorherigerZettel) {
+    Speicher.schreib('zettel', vorherigerZettel);
+    el.zettel.value = vorherigerZettel;
+  }
+  kiVorschlaege = null;
   vorherigerZettel = null;
   zurueckImEimer = false;
   el.btnZurueck.hidden = true;
@@ -1322,6 +1345,11 @@ const STEIGERUNGEN         = REGELDATEN.STEIGERUNGEN.join('|');
 const FOLGT_NEBENSATZ =
   FUERWOERTER + '|' + REGELDATEN.FOLGT_NEBENSATZ_ZUSAETZLICH.join('|');
 
+/* seit/seid unterscheiden sich in einem Buchstaben, und nur der wird getauscht.
+   So bleibt am Satzanfang das große S stehen. */
+const mitD = (m) => m.replace(/t/i, (b) => (b === 'T' ? 'D' : 'd'));
+const mitT = (m) => m.replace(/d/i, (b) => (b === 'D' ? 'T' : 't'));
+
 const GRAMMATIK_REGELN = [
   /* das/dass nach einem Zeitwort des Denkens und Sagens. Fehlt auch noch das
      Komma, kommt es gleich mit — beides gehört zusammen. */
@@ -1343,21 +1371,21 @@ const GRAMMATIK_REGELN = [
 
   /* seit/seid */
   { muster:new RegExp(WG_VOR + 'seid([ \\t]+)(?=(?:' + ZEITANGABEN + ')' + WG_NACH + ')', 'giu'),
-    bau:(m, l) => 'seit' + l,
+    bau:mitT,
     grund:'Bei Zeitangaben heißt es „seit“ – „seid“ nur bei „ihr seid“.' },
   /* „Seit ihr das wisst …“ – aber „Seit ihr Vater gestorben ist“ bleibt stehen:
      folgt ein Hauptwort, gehört „ihr“ dazu und „seit“ ist richtig. */
   { muster:new RegExp(WG_VOR + 'seit([ \\t]+)ihr' + WG_NACH, 'giu'),
-    bau:(m, l) => 'seid' + l + 'ihr',
+    bau:mitD,
     pruefe:(treffer, text) => !grossDahinter(treffer, text),
     grund:'„ihr seid“ – hier gehört ein d ans Ende.' },
   { muster:new RegExp(WG_VOR + 'ihr([ \\t]+)seit' + WG_NACH
                       + '(?![ \\t]+(?:' + ZEITANGABEN + ')' + WG_NACH + ')', 'giu'),
-    bau:(m, l) => 'ihr' + l + 'seid',
+    bau:mitD,
     grund:'„ihr seid“ – hier gehört ein d ans Ende.' },
   { muster:new RegExp(WG_VOR + 'seit([ \\t]+)(ruhig|still|nett|lieb|vorsichtig|ehrlich|'
                       + 'froh|gegrüßt|willkommen|gespannt|unbesorgt|bereit)' + WG_NACH, 'giu'),
-    bau:(m, l, wort) => 'seid' + l + wort,
+    bau:mitD,
     grund:'Aufforderung an mehrere: „seid ruhig“ mit d.' },
 
   /* Vergleich: größer als, nicht größer wie */
@@ -2129,143 +2157,10 @@ function verbergeErgebnis() {
 let kiVorschlaege = null;
 
 
-/* ------------------------------------------------------------
-   Die Richtung: „Für wen?“ und „Worum geht’s?“
-
-   Beides steht IM Werkzeug-Kasten, über den drei Knöpfen. Im Zahnrad hätte es
-   niemand gesehen — und eine Wahl, die man nicht sieht, wirkt wie eine Laune
-   der Maschine. Hier steht sie da, wo gleich darauf gedrückt wird.
-
-   Der Kasten wird bei jedem Prüfen neu gebaut. Deshalb halten diese beiden
-   nichts fest: Sie lesen ihren Stand beim Bauen aus dem Speicher und schreiben
-   ihn beim Antippen zurück.
-   ------------------------------------------------------------ */
-function fuerWenZeile() {
-  const block = document.createElement('div');
-  block.className = 'ziel';
-
-  const frage = document.createElement('span');
-  frage.className = 'ziel__frage';
-  frage.textContent = 'Für wen?';
-
-  const wahl = document.createElement('div');
-  wahl.className = 'ziel__wahl';
-  const jetzt = empfaengerLies();
-
-  for (const name of Object.keys(EMPFAENGER)) {
-    const knopf = document.createElement('button');
-    knopf.type = 'button';
-    knopf.className = 'ziel__knopf';
-    knopf.textContent = name;
-    /* „aria-pressed“ statt bloßer Farbe: Eine Vorlesefunktion sagt sonst nicht,
-       welches der sechs Wörter gerade gilt. */
-    knopf.setAttribute('aria-pressed', String(name === jetzt));
-    knopf.addEventListener('click', () => {
-      Speicher.schreib('empfaenger', name);
-      for (const anderer of wahl.children) {
-        anderer.setAttribute('aria-pressed', String(anderer === knopf));
-      }
-    });
-    wahl.appendChild(knopf);
-  }
-
-  block.append(frage, wahl);
-  return block;
-}
-
-function zettelZeile() {
-  const block = document.createElement('label');
-  block.className = 'zettel';
-
-  const frage = document.createElement('span');
-  frage.className = 'ziel__frage';
-  frage.textContent = 'Worum geht’s? (freiwillig)';
-
-  const feld = document.createElement('input');
-  feld.type = 'text';
-  feld.className = 'zettel__feld';
-  feld.maxLength = ZETTEL_GRENZE;
-  /* Das Beispiel nennt beides, was hier hingehört: die Sache und die
-     Richtung. „Kurz und sachlich“ war früher eine eigene Einstellung — es
-     steht jetzt hier, zusammen mit allem anderen, was in kein Wort passt. */
-  feld.placeholder = 'z. B. Widerspruch gegen die Kürzung — kurz und höflich';
-  feld.value = zettelLies();
-  feld.addEventListener('input', () => Speicher.schreib('zettel', feld.value));
-
-  block.append(frage, feld);
-  return block;
-}
-
-/* ------------------------------------------------------------
-   Der Werkzeug-Kasten.
-
-   Die KI-Wege lagen im Zahnrad — jedes Mal aufmachen, zielen, drücken.
-   Einhändig ist das mühsam. Jetzt stehen sie als letzter Kasten unter den
-   Vorschlägen: genau dort, wo der Blick nach dem Prüfen ohnehin ist, und in
-   Daumenreichweite. Die Sprache trägt der Knopf mit, es gibt nichts
-   voreinzustellen.
-
-   Ohne hinterlegten Schlüssel bleibt der Kasten weg — sonst stünden dort
-   drei Knöpfe, die nichts tun können.
-   ------------------------------------------------------------ */
-function zeigeWerkzeugKasten() {
-  /* Dieselbe Frage wie beim KI-Knopf: Ist der gewählte Weg gangbar? Am
-     Schlüssel allein zu hängen hieße, den Kasten bei Ollama nie zu zeigen. */
-  const lokal = istLokal(modellJetzt());
-  if (!(lokal || Speicher.lies('apiKey', ''))) return;
-
-  const karte = document.createElement('div');
-  karte.className = 'fund fund--werkzeug';
-
-  const sorte = document.createElement('span');
-  sorte.className = 'fund__sorte';
-  /* Der Hinweis muss stimmen: Über Ollama geht kein Wort ins Netz, und wer
-     das liest, soll sich darauf verlassen können. */
-  sorte.textContent = lokal ? 'Bleibt auf diesem Rechner' : 'Braucht Internet';
-  karte.appendChild(sorte);
-
-  const inhalt = document.createElement('div');
-  inhalt.className = 'fund__text';
-
-  const titel = document.createElement('div');
-  titel.className = 'werkzeug__titel';
-  /* Steht kein Kasten da, ist nichts zu bemängeln — dann passt „Reicht das
-     nicht?" nicht, es klänge nach einem Vorwurf für sauberes Schreiben. */
-  titel.textContent = el.funde.querySelector('.fund')
-    ? 'Reicht das nicht?'
-    : 'Noch etwas damit machen?';
-
-  const reihe = document.createElement('div');
-  reihe.className = 'werkzeuge';
-
-  /* Ohne Sinnbild: Zu dritt nebeneinander kostet jedes rund 21 px, und
-     erklärt hat noch nie eines von ihnen etwas — ein Funkeln sagt niemandem,
-     was dahintersteckt. Mit den Wörtern allein passen alle drei in eine
-     Zeile, und darauf kommt es hier an. */
-  const mach = (beschriftung, tu) => {
-    const knopf = document.createElement('button');
-    knopf.type = 'button';
-    knopf.className = 'werkzeug';
-    knopf.textContent = beschriftung;
-    knopf.addEventListener('click', tu);
-    reihe.appendChild(knopf);
-  };
-
-  mach('KI-Korrektur', () => el.btnKorrigieren.click());
-  mach('Vorschläge',   () => el.btnFormulieren.click());
-  mach(Speicher.lies('sprache', 'Englisch'), () => el.btnUebersetzen.click());
-
-  /* Erst die Richtung, dann die Knöpfe — in der Reihenfolge, in der man es
-     tut. Auf das Übersetzen wirkt die Wahl nicht; dort zählt nur die Sprache. */
-  inhalt.append(titel, fuerWenZeile(), zettelZeile(), reihe);
-  karte.appendChild(inhalt);
-  el.funde.appendChild(karte);
-}
-
 function zeigeFunde() {
   kiVorschlaege = null;
   el.funde.innerHTML = '';
-  el.status.textContent = '';
+  melde('');
   const text = el.text.value;
 
   if (!text.trim()) { el.status.textContent = 'Es steht noch kein Text da.'; return; }
@@ -2280,30 +2175,8 @@ function zeigeFunde() {
     Gelernt.merkeGezeigt(funde);
   }
 
-  /* Auch bei fehlerfreiem Text: Ein fertiger Satz ist genau der, den man
-     übersetzen oder anders formulieren lassen will. Vorher verschwand mit den
-     Kästen auch der Werkzeug-Kasten, und beides war nicht mehr erreichbar. */
-  zeigeWerkzeugKasten();
-
-  zeigeDanachWennFertig();
-
   // Androids Prüfer antwortet erst später und reicht dann nach, was hier fehlt.
   ergaenzeDurchAndroid(text, funde);
-}
-
-/* ------------------------------------------------------------
-   Steht nichts mehr zum Ändern da, ist der Text fertig — dann muss der Weg
-   nach draußen sichtbar sein: Teilen, Zurückgeben, Löschen.
-
-   Zwei Wege führen dorthin, und beide waren zu: Wer einen fehlerfreien Text
-   prüfte, bekam nur „Nichts gefunden." und blieb mit „Korrigieren" sitzen.
-   Und wer alles abgearbeitet hatte, kam auch nicht weiter, sobald ein
-   Schlüssel hinterlegt war — der Werkzeug-Kasten besteht selbst aus Knöpfen
-   und sah nach ungetaner Arbeit aus. Deshalb zählen hier nur die Knöpfe, die
-   wirklich etwas am Text ändern.
-   ------------------------------------------------------------ */
-function zeigeDanachWennFertig() {
-  zeigeDanach(!el.funde.querySelector('.fund button:not(.werkzeug)'));
 }
 
 /* ------------------------------------------------------------
@@ -2373,12 +2246,6 @@ async function ergaenzeDurchAndroid(text, eigene) {
      Nachname steht in keinem Wörterbuch, also meldet ihn Androids Prüfer, und
      nur er. Die Ruhe-Liste hätte ihn nie erreicht. */
   Gelernt.merkeGezeigt(dazu);
-
-  zeigeWerkzeugKasten();
-
-  // „Korrigieren" war eben abgetreten, weil nichts mehr zu tun schien.
-  // Jetzt gibt es wieder etwas zu tun.
-  zeigeDanachWennFertig();
 }
 
 /* Eine Änderung übernehmen. Danach stimmen alle Stellen dahinter nicht mehr —
@@ -2414,10 +2281,6 @@ function uebernimm(fund) {
   } else {
     zeigeFunde();
   }
-
-  /* Ist nichts mehr zu ändern, tritt „Korrigieren" ab und der Weg zurück
-     erscheint — so steht immer nur ein großer Knopf da. */
-  zeigeDanachWennFertig();
 }
 
 /* Was für ein Fund das ist, stand bisher nur in der Farbe des Balkens links.
@@ -2532,15 +2395,13 @@ function zusammenfassung(funde) {
 }
 
 
-/* Der eine Knopf: prüfen, alles Eindeutige anwenden, Ergebnis zeigen.
-   Hinweise zum Satzbau lassen sich nicht anwenden — die stehen als Sätze
-   darunter, ohne Knopf. */
-function korrigiereJetzt() {
+/* „Alles ändern“: alles Eindeutige auf einmal anwenden, die Stellen leuchten
+   grün. Hinweise zum Satzbau lassen sich nicht anwenden — die stehen als
+   Karten darunter, ohne Knopf. */
+function allesAendern() {
   const text = el.text.value;
-  if (!text.trim()) {
-    el.status.textContent = 'Es steht noch nichts da.';
-    return;
-  }
+  if (!text.trim()) { melde('Es steht noch nichts da.'); return; }
+  kiVorschlaege = null;
 
   const ergebnis = korrigiereMitStellen(text);
   const hinweise = findeProbleme(ergebnis.text).filter((f) => f.art === 'hinweis');
@@ -2553,45 +2414,22 @@ function korrigiereJetzt() {
     zeigeGruen();
   }
 
-  el.status.textContent = ergebnis.anzahl === 0
+  zeichneFunde(hinweise);
+  melde(ergebnis.anzahl === 0
     ? (hinweise.length ? 'Nichts zu ändern.' : 'Alles in Ordnung.')
-    : (ergebnis.anzahl === 1 ? '1 Stelle verbessert' : ergebnis.anzahl + ' Stellen verbessert');
-  el.status.classList.toggle('status--gut', ergebnis.anzahl > 0);
-
-  zeigeHinweise(hinweise);
-  zeigeDanach(ergebnis.anzahl > 0);
+    : (ergebnis.anzahl === 1 ? '1 Stelle verbessert' : ergebnis.anzahl + ' Stellen verbessert'),
+  ergebnis.anzahl > 0);
 }
+el.btnAlles.addEventListener('click', allesAendern);
 
-/* Hinweise sind Sätze zum Nachdenken, keine Knöpfe zum Drücken. */
-function zeigeHinweise(hinweise) {
-  el.funde.innerHTML = '';
-  for (const hinweis of hinweise) {
-    const zeile = document.createElement('p');
-    zeile.className = 'hinweis-satz';
-    zeile.textContent = hinweis.grund;
-    el.funde.appendChild(zeile);
-  }
-}
-
-/* Nach dem Korrigieren zeigt der Bildschirm nur noch EINEN großen Knopf:
-   den Weg zurück. „Korrigieren" tritt so lange ab — es ist gerade getan.
-   Beim nächsten Tippen kommt es zurück, und die Reihe verschwindet wieder. */
-function zeigeDanach(sichtbar) {
-  el.danach.hidden = !sichtbar;
-  el.btnPruefen.hidden = sichtbar;   // immer nur EIN großer Knopf
-}
-
-/* Der Knopf zeigt die Vorschläge als Kästen, wie gewohnt. Das automatische
-   Anwenden mit grüner Anzeige war ein Umbau von mir und hat die Kästen
-   verdrängt — die sind aber das eigentliche Arbeitsmittel: Man sieht, WAS
-   geändert würde und WARUM, und entscheidet Stück für Stück. */
+/* „Prüfen“ zeigt jeden Fund als Karte: Man sieht, WAS geändert würde und
+   WARUM, und entscheidet Stück für Stück. */
 el.btnPruefen.addEventListener('click', zeigeFunde);
 
 /* Ein Tipp auf das Ergebnis heißt: weiterschreiben. */
 el.ergebnis.addEventListener('click', () => {
   verbergeErgebnis();
-  zeigeDanach(false);
-  el.status.textContent = '';
+  melde('');
   el.text.focus();
 });
 
@@ -2609,8 +2447,7 @@ el.ergebnis.addEventListener('click', () => {
 
    Das stand bis hierher als „Tonfall“ im Zahnrad. Dort sah es niemand: Wer es
    vor Wochen eingestellt hatte, wunderte sich später über das Ergebnis.
-   Jetzt steht es im Kasten unter den Funden, direkt über dem Knopf, der es
-   benutzt.
+   Jetzt steht es im Fuß, direkt über dem Knopf, der es benutzt.
 
    „egal“ bleibt die Voreinstellung. Ein ungefragt umgestellter Ton ist keine
    Korrektur mehr, sondern eine Umschreibung.
@@ -2704,6 +2541,17 @@ const ZETTEL_GRENZE = 300;
 
 const zettelLies = () =>
   String(Speicher.lies('zettel', '')).slice(0, ZETTEL_GRENZE).trim();
+
+/* Beide Felder stehen fest im Fuß, wie in der Linux-App. Gespeichert wird beim
+   Ändern; einen eigenen Knopf dafür braucht es nicht. */
+for (const name of Object.keys(EMPFAENGER)) el.empfaenger.add(new Option(name, name));
+el.empfaenger.value = empfaengerLies();
+el.empfaenger.addEventListener('change', () => Speicher.schreib('empfaenger', el.empfaenger.value));
+
+el.zettel.maxLength = ZETTEL_GRENZE;
+el.zettel.value = zettelLies();
+el.zettel.addEventListener('input', () => Speicher.schreib('zettel', el.zettel.value));
+el.zettel.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.zettel.blur(); });
 
 /* Der Zettel ist keine zweite Anweisung an die KI, sondern eine Auskunft über
    den Text. Deshalb steht er in Anführungszeichen und mit der Grenze dahinter:
@@ -2894,12 +2742,31 @@ function lokalerName(modell) {
   return String(modell || '').slice(OLLAMA_MARKE.length);
 }
 
-function kiVerfuegbar() {
-  /* Ein lokales Modell braucht keinen Schlüssel — ohne diese Unterscheidung
-     bliebe der KI-Knopf dort für immer weg. */
-  const vorhanden = istLokal(modellJetzt()) || !!Speicher.lies('apiKey', '');
-  el.btnKi.hidden = !vorhanden;
-  return vorhanden;
+/* Ein lokales Modell braucht keinen Schlüssel. */
+function kiBereit() {
+  return istLokal(modellJetzt()) || !!Speicher.lies('apiKey', '');
+}
+
+/* Die KI-Knöpfe stehen immer da, auch ohne Schlüssel: grau, und die Zeile
+   darunter sagt, was fehlt oder wohin der Text geht. */
+function zeigeKiStand() {
+  const bereit = kiBereit();
+  el.btnKorrigieren.disabled = !bereit || beschaeftigt;
+  el.btnFormulieren.disabled = !bereit || beschaeftigt;
+  el.kiHinweis.textContent = !bereit
+    ? 'KI-Korrektur und Vorschläge brauchen einen Schlüssel (Zahnrad oben).'
+    : istLokal(modellJetzt())
+      ? 'KI: bleibt auf diesem Gerät (Ollama).'
+      : 'KI: braucht Internet, der Text geht an Anthropic.';
+}
+
+/* Solange die KI rechnet, ruht auch das Feld: Ihre Antwort ersetzt den ganzen
+   Text, und was man inzwischen tippte, wäre weg. */
+function setzeBeschaeftigt(an) {
+  beschaeftigt = an;
+  el.text.readOnly = an;
+  aktualisiereKnoepfe();
+  zeigeKiStand();
 }
 
 /* ------------------------------------------------------------
@@ -3140,16 +3007,17 @@ function sortiereModelle(namen) {
 /* Der gemeinsame Ablauf: Text holen, Knopf sperren, Ergebnis einsetzen. */
 async function kiLauf(anweisung, laeuft, fertig) {
   const text = el.text.value.trim();
-  if (!text) { el.status.textContent = 'Es steht noch kein Text da.'; return; }
+  if (!text) { melde('Es steht noch kein Text da.'); return; }
 
-  el.btnKi.disabled = true;
-  el.btnKi.classList.add('btn--laeuft');
-  el.status.textContent = laeuft;
-
-  const { ergebnis, fehler, cent } = await kiAnfrage(anweisung, text);
-
-  el.btnKi.disabled = false;
-  el.btnKi.classList.remove('btn--laeuft');
+  verbergeErgebnis();
+  el.funde.innerHTML = '';
+  kiVorschlaege = null;
+  setzeBeschaeftigt(true);
+  melde(laeuft);
+  let antwort;
+  try { antwort = await kiAnfrage(anweisung, text); }
+  finally { setzeBeschaeftigt(false); }
+  const { ergebnis, fehler, cent } = antwort;
 
   if (fehler) { el.status.textContent = fehler; return; }
 
@@ -3163,39 +3031,26 @@ async function kiLauf(anweisung, laeuft, fertig) {
 }
 
 /* ------------------------------------------------------------
-   Das KI-Fenster: erst wählen, dann laufen lassen.
-
-   Ein eigener Knopf fürs Übersetzen wäre der sechste in der Leiste gewesen —
-   dann bräche sie auf schmalen Handys wieder auf zwei Zeilen um. Beides sind
-   ohnehin KI-Sachen: Sie brauchen denselben Schlüssel und dasselbe Internet.
-   Also stehen sie zusammen hinter einem Knopf.
+   Übersetzen: ⋮ → Übersetzen → Sprache antippen. Die Sprache anzutippen genügt,
+   wie im Menü der Linux-App; einen zweiten Knopf zum Loslegen gibt es nicht.
    ------------------------------------------------------------ */
 for (const sprache of SPRACHEN) {
-  const eintrag = document.createElement('option');
-  eintrag.value = sprache;
-  eintrag.textContent = sprache;
-  el.zielsprache.appendChild(eintrag);
+  const knopf = document.createElement('button');
+  knopf.type = 'button';
+  knopf.textContent = sprache;
+  knopf.addEventListener('click', () => { el.dlgSprachen.close(); uebersetze(sprache); });
+  el.sprachen.appendChild(knopf);
 }
-
-/* Die Sprache zu wählen übersetzt noch nichts — das muss der Knopf sagen.
-   Vorher stand dort bloß „Übersetzen“, und wer die Sprache gewählt hatte,
-   wartete verständlicherweise darauf, dass etwas passiert. */
-function beschrifteUebersetzen() {
-  el.btnUebersetzen.querySelector('.btn__wort').textContent =
-    ' Nach ' + el.zielsprache.value + ' übersetzen';
-}
-el.zielsprache.addEventListener('change', beschrifteUebersetzen);
-
-el.btnKi.addEventListener('click', () => {
-  el.zielsprache.value = Speicher.lies('sprache', 'Englisch');
-  beschrifteUebersetzen();
-  el.dlgKi.showModal();
+el.btnUebersetzen.addEventListener('click', () => {
+  if (!kiBereit()) {
+    melde('Übersetzen braucht einen Schlüssel (Zahnrad oben).');
+    return;
+  }
+  el.dlgSprachen.showModal();
 });
-el.btnKiZu.addEventListener('click', () => el.dlgKi.close());
-
+el.btnSprachenZu.addEventListener('click', () => el.dlgSprachen.close());
 
 el.btnKorrigieren.addEventListener('click', () => {
-  schliesseEinstellungen();
   const empfaenger = empfaengerLies();
   const zettel = zettelLies();
   kiLauf(kiKorrektur(empfaenger, zettel),
@@ -3206,25 +3061,25 @@ el.btnKorrigieren.addEventListener('click', () => {
     'Fertig korrigiert'
       + (EMPFAENGER[empfaenger]?.melde ? ' · ' + EMPFAENGER[empfaenger].melde : '')
       + (zettel ? ' · nach deinem Zettel' : '')
-      + '. Nicht einverstanden? „Zurückholen“ darunter.');
+      + '. Nicht einverstanden? „Rückgängig“ oben.');
 });
 
 /* Der dritte Weg: Vorschläge statt fertiger Text. */
 el.btnFormulieren.addEventListener('click', async () => {
-  schliesseEinstellungen();
   const text = el.text.value.trim();
-  if (!text) { el.status.textContent = 'Es steht noch kein Text da.'; return; }
+  if (!text) { melde('Es steht noch kein Text da.'); return; }
 
-  el.btnKi.disabled = true;
-  el.btnKi.classList.add('btn--laeuft');
+  verbergeErgebnis();
   el.funde.innerHTML = '';
-  el.status.textContent = 'Die KI liest deinen Text … einen Moment.';
+  kiVorschlaege = null;
+  setzeBeschaeftigt(true);
+  melde('Die KI liest deinen Text … einen Moment.');
 
   const anweisung = kiVorschlagAnweisung(empfaengerLies(), zettelLies());
-  const { ergebnis, fehler, cent } = await kiAnfrage(anweisung, text, VORSCHLAG_BAUPLAN);
-
-  el.btnKi.disabled = false;
-  el.btnKi.classList.remove('btn--laeuft');
+  let antwort;
+  try { antwort = await kiAnfrage(anweisung, text, VORSCHLAG_BAUPLAN); }
+  finally { setzeBeschaeftigt(false); }
+  const { ergebnis, fehler, cent } = antwort;
   if (fehler) { el.status.textContent = fehler; return; }
   if (cent !== null && cent !== undefined) { merkeKosten(cent); zeigeKosten(); }
 
@@ -3275,14 +3130,12 @@ function alsJson(antwort) {
   return null;
 }
 
-el.btnUebersetzen.addEventListener('click', () => {
-  const sprache = el.zielsprache.value;
+function uebersetze(sprache) {
   Speicher.schreib('sprache', sprache);
-  schliesseEinstellungen();
   kiLauf(kiUebersetzung(sprache),
     'Die KI übersetzt … einen Moment.',
-    'Übersetzt nach ' + sprache + '. Das Deutsche holt „Zurückholen“ darunter wieder.');
-});
+    'Übersetzt nach ' + sprache + '. Das Original holt „Rückgängig“ oben wieder.');
+}
 
 /* ============================================================
    5. Weiterleiten in andere Apps
@@ -3311,8 +3164,8 @@ const kannTeilen = kannBrueckeTeilen || typeof navigator.share === 'function';
 if (!kannTeilen) {
   const sinnbild = el.btnTeilen.querySelector('use');
   if (sinnbild) sinnbild.setAttribute('href', '#i-copy');
-  const wort = [...el.btnTeilen.childNodes].find((k) => k.nodeType === 3 && k.textContent.trim());
-  if (wort) wort.textContent = ' Kopieren';
+  el.btnTeilen.title = 'Kopieren';
+  el.btnTeilen.setAttribute('aria-label', 'Kopieren');
 }
 
 el.btnTeilen.addEventListener('click', async () => {
@@ -3356,7 +3209,7 @@ zeigeRueckgabe();
    Der Knopf steht immer da, solange die App auf dem Handy läuft. Zuerst zeigte
    er sich nur bei leerem Feld — das war ein Fehlgriff: Die App hebt den letzten
    Text auf, das Feld ist beim Öffnen also fast nie leer, und der Knopf blieb
-   unsichtbar. Steht schon Text da, wird er ersetzt und „Zurückholen“ bringt ihn
+   unsichtbar. Steht schon Text da, wird er ersetzt und „Rückgängig“ bringt ihn
    wieder. Gelesen wird nur auf Knopfdruck, nie von allein.
    ------------------------------------------------------------ */
 /* Nicht über „bruecke“: Diese Konstante entsteht weiter unten in der Datei,
@@ -3376,12 +3229,13 @@ addEventListener('zwischenablage', (ereignis) => {
   if (text === el.text.value) { el.status.textContent = 'Das steht schon da.'; return; }
 
   const stand = el.text.value;
+  verbergeErgebnis();
   if (stand.trim()) merkeFuerZurueck(stand);   // der alte Text bleibt erreichbar
   el.text.value = text;
   textGeaendert();
   zeigeFunde();          // gleich prüfen, wie beim Weg über das Markier-Menü
   if (stand.trim()) {
-    el.status.textContent += ' · Der alte Text steht hinter „Zurückholen“.';
+    el.status.textContent += ' Den alten Text holt „Rückgängig“.';
   }
 });
 
@@ -3392,22 +3246,18 @@ el.btnZurueckgeben.addEventListener('click', () => {
 
 
 /* ------------------------------------------------------------
-   Das Menü hinter den drei Punkten.
-
-   Kopieren, Einfügen und Löschen braucht man selten, standen aber dauerhaft
-   in der Leiste. Aus vier Knöpfen wurden so sieben. Die Knöpfe selbst sind
-   dieselben geblieben — sie stehen nur woanders, ihre Verdrahtung weiter unten
-   gilt unverändert. Nach dem Antippen schließt sich das Menü von selbst.
+   Das Menü hinter den drei Punkten: was man selten braucht. Nach dem Antippen
+   schließt es sich von selbst, auch beim Tipp daneben.
    ------------------------------------------------------------ */
-el.btnMehr.addEventListener('click', () => {
-  el.dlgMehr.showModal();
-});
-el.btnMehrZu.addEventListener('click', () => el.dlgMehr.close());
-el.dlgMehr.addEventListener('click', (ereignis) => {
-  if (ereignis.target.closest('.btn') && ereignis.target.id !== 'btn-mehr-zu') {
-    el.dlgMehr.close();
-  }
-});
+el.btnMehr.addEventListener('click', () => el.dlgMehr.showModal());
+for (const blatt of [el.dlgMehr, el.dlgSprachen]) {
+  blatt.addEventListener('click', (e) => { if (e.target === blatt) blatt.close(); });
+}
+/* Vor den eigentlichen Knöpfen (capture): „Übersetzen“ öffnet gleich das
+   nächste Blatt, und das alte soll dann schon weg sein. */
+el.dlgMehr.addEventListener('click', (e) => {
+  if (e.target.closest('button')) el.dlgMehr.close();
+}, true);
 
 el.btnKopieren.addEventListener('click', () => {
   const text = holeText(); if (!text) return;
@@ -3511,7 +3361,7 @@ el.btnSchluesselKopieren.addEventListener('click', () => {
 function zeigeSchluesselStand() {
   const schluessel = Speicher.lies('apiKey', '');
   if (!schluessel) {
-    el.schluesselStand.textContent = 'Kein Schlüssel gespeichert — deshalb fehlt der KI-Knopf.';
+    el.schluesselStand.textContent = 'Kein Schlüssel gespeichert — deshalb sind die KI-Knöpfe grau.';
     return;
   }
   const kurz = schluessel.slice(0, 11) + '…' + schluessel.slice(-4);
@@ -3547,6 +3397,8 @@ function schliesseEinstellungen() {
 /* Die Android-Zurück-Taste fragt hier zuerst nach (siehe MainActivity): Ist
    dieser Bildschirm offen, gehört sie ihm — und nicht dem Beenden der App. */
 window.zurueckTaste = () => {
+  const blatt = document.querySelector('dialog[open]');
+  if (blatt) { blatt.close(); return true; }
   if (!document.body.classList.contains('seite-offen')) return false;
   schliesseEinstellungen();
   return true;
@@ -3665,7 +3517,7 @@ el.btnSpeichern.addEventListener('click', () => {
   else Speicher.loesch('apiKey');
   Speicher.schreib('modell', el.modell.value);
   zeigeSchluesselStand();
-  kiVerfuegbar();
+  zeigeKiStand();
   schliesseEinstellungen();
 });
 
@@ -3796,7 +3648,8 @@ el.btnEinspielen.addEventListener('click', () => {
 
   // Die Einstellungen können sich geändert haben — die Felder nachziehen.
   el.modell.value = Speicher.lies('modell', 'claude-opus-5');
-  el.zielsprache.value = Speicher.lies('sprache', 'Englisch');
+  el.empfaenger.value = empfaengerLies();
+  zeigeKiStand();
   el.wortmarker.checked = hervorhebenAn();
   markiereWort();
   zeigeGelernt();
@@ -3810,11 +3663,11 @@ el.btnSchluesselWeg.addEventListener('click', () => {
   Speicher.loesch('apiKey');
   el.apiKey.value = '';
   zeigeSchluesselStand();
-  kiVerfuegbar();
+  zeigeKiStand();
   schliesseEinstellungen();
 });
 
-kiVerfuegbar();
+zeigeKiStand();
 
 /* ============================================================
    7. Offline-Betrieb

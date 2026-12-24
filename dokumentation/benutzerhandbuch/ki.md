@@ -1,7 +1,8 @@
 # KI: Korrigieren, Formulieren, Übersetzen
 
-Die KI ist freiwillig. Alles andere funktioniert auch ohne sie, und der
-KI-Knopf taucht erst auf, wenn ein Schlüssel hinterlegt ist. Am PC geht es
+Die KI ist freiwillig. Alles andere funktioniert auch ohne sie. Solange kein
+Schlüssel hinterlegt ist, bleiben die Knöpfe **KI-Korrektur** und
+**Vorschläge** grau. Am PC geht es
 auch ganz ohne Schlüssel, mit einem Modell auf dem eigenen Rechner, siehe
 [Ollama](ollama.md).
 
@@ -16,25 +17,26 @@ Im Zahnrad stehen beide Adressen als Verweis, *Schlüssel erstellen* und
 Der Schlüssel bleibt **nur auf diesem Gerät** und geht beim Korrigieren an
 niemanden außer Anthropic.
 
-## Was der KI-Knopf kann
+## Was die KI kann
 
-* **Rechtschreibung und Grammatik.** Den ganzen Text auf einmal korrigieren.
-* **Verständlicher formulieren.** Die KI sucht die Sätze, die schwer zu lesen
+* **KI-Korrektur**: Rechtschreibung und Grammatik. Den ganzen Text auf einmal korrigieren.
+* **Vorschläge**: verständlicher formulieren. Die KI sucht die Sätze, die schwer zu lesen
   sind, und schlägt für jeden eine klarere Fassung vor. Die Vorschläge stehen
   einzeln in derselben Liste wie die Funde von „Prüfen": alter Satz, neuer
   Satz, ein kurzer Grund. Jeden übernimmst du einzeln, oder eben nicht.
-* **Übersetzen** in eine von vierzehn Sprachen. Deutsch steht mit in der
+* **Übersetzen** in eine von vierzehn Sprachen. Am Handy oben rechts auf ⋮,
+  dann *Übersetzen* und die Sprache antippen. Deutsch steht mit in der
   Liste, für den umgekehrten Weg: fremdsprachigen Text ins Feld, Deutsch
   wählen, fertig.
 
-Korrigieren und Übersetzen ersetzen den Text im Feld, **„Zurückholen"**
+Korrigieren und Übersetzen ersetzen den Text im Feld, **„Rückgängig"**
 bringt das Original zurück. Dabei geht der Text an die Schnittstelle von
-Anthropic. Ohne diesen Knopf verlässt nichts das Gerät.
+Anthropic. Ohne diese Knöpfe verlässt nichts das Gerät.
 
 ## „Für wen?" und der Zettel
 
 Ein Widerspruch ans Jobcenter und eine Nachricht an den Nachbarn brauchen
-nicht dasselbe. Direkt über den drei KI-Knöpfen stehen deshalb zwei Zeilen:
+nicht dasselbe. Direkt über den Knöpfen stehen deshalb zwei Felder:
 
 * **Für wen?** Zur Wahl stehen `egal`, `Amt`, `Arbeit`, `Freunde`, `Forum` und
   `Bewerbung`. Jedes Wort bringt mehr mit als einen Ton: Anrede, Siezen oder

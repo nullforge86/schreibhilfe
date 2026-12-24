@@ -223,6 +223,16 @@ GROSS_REGELN = [
                               and not gross_dahinter(m, t)),
 ]
 
+# seit/seid unterscheiden sich in einem Buchstaben, und nur der wird getauscht.
+# So bleibt am Satzanfang das große S stehen.
+def _mit_d(m):
+    return re.sub('t', lambda b: 'D' if b.group() == 'T' else 'd', m.group(0), count=1, flags=re.I)
+
+
+def _mit_t(m):
+    return re.sub('d', lambda b: 'T' if b.group() == 'D' else 't', m.group(0), count=1, flags=re.I)
+
+
 GRAMMATIK_REGELN = [
     regel(r'\b(' + DENK_ZEITWOERTER + r')(,?)([ \t]+)das\b'
           r'(?=[ \t]+(?:' + FUERWOERTER + r')\b)',
@@ -240,18 +250,18 @@ GRAMMATIK_REGELN = [
           'Hier leitet „dass“ den Nebensatz ein – mit Komma davor.',
           art='tipp', flags=re.I),
     regel(r'\bseid([ \t]+)(?=(?:' + ZEITANGABEN + r')\b)',
-          lambda m: 'seit' + m.group(1),
+          _mit_t,
           'Bei Zeitangaben heißt es „seit“ – „seid“ nur bei „ihr seid“.',
           flags=re.I),
-    regel(r'\bseit([ \t]+)ihr\b', lambda m: 'seid' + m.group(1) + 'ihr',
+    regel(r'\bseit([ \t]+)ihr\b', _mit_d,
           '„ihr seid“ – hier gehört ein d ans Ende.', flags=re.I,
           pruefe=lambda m, t: not gross_dahinter(m, t)),
     regel(r'\bihr([ \t]+)seit\b(?![ \t]+(?:' + ZEITANGABEN + r')\b)',
-          lambda m: 'ihr' + m.group(1) + 'seid',
+          _mit_d,
           '„ihr seid“ – hier gehört ein d ans Ende.', flags=re.I),
     regel(r'\bseit([ \t]+)(ruhig|still|nett|lieb|vorsichtig|ehrlich|froh|'
           r'gegrüßt|willkommen|gespannt|unbesorgt|bereit)\b',
-          lambda m: 'seid' + m.group(1) + m.group(2),
+          _mit_d,
           'Aufforderung an mehrere: „seid ruhig“ mit d.', flags=re.I),
     regel(r'\b(' + STEIGERUNGEN + r')([ \t]+)wie\b',
           lambda m: m.group(1) + m.group(2) + 'als',

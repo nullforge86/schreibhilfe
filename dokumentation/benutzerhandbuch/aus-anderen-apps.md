@@ -7,7 +7,7 @@ wie immer in WhatsApp, Facebook oder der Mail-App:
 2. Im Markier-Menü auf **Schreibhilfe** tippen. Es steht neben *Kopieren* und
    *Teilen*, bei vielen Handys hinter dem ⋮.
 3. Der Text steht sofort da **und ist schon geprüft**
-4. Korrigieren, dann **Zurückgeben**: Der verbesserte Text **ersetzt die
+4. Prüfen und ändern, dann **Zurückgeben**: Der verbesserte Text **ersetzt die
    Markierung**, und du bist wieder in WhatsApp
 
 Schritt 4 ist der eigentliche Trick. Kein Kopieren, kein Teilen, kein Suchen
@@ -26,8 +26,8 @@ gibt es zwei Wege, die überall funktionieren:
   Einmalig einrichten: Schnelleinstellungen ganz aufziehen, auf Stift bzw.
   Bearbeiten tippen und *Schreibhilfe* nach oben ziehen.
 * **Über die Zwischenablage.** *Kopieren* steht in **jedem** Markier-Menü ganz
-  vorn. Also kopieren, Schreibhilfe öffnen und auf **„Aus der Zwischenablage"**
-  tippen. Der Text steht da und ist schon geprüft. Die App liest die
+  vorn. Also kopieren, Schreibhilfe öffnen und oben rechts **⋮ → „Einfügen und
+  prüfen"** antippen. Der Text steht da und ist schon geprüft. Die App liest die
   Zwischenablage nur auf diesen Knopfdruck hin, nie von allein.
 
 ## Teilen

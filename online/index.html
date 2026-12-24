@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#F4F5F7">
 
 <!-- Wie der Link aussieht, wenn ihn jemand weitergibt — in Mastodon, im
@@ -65,10 +65,28 @@
 <header class="topbar">
   <h1 class="app-titel">Schreibhilfe</h1>
 
+  <!-- Am Rechner steht hier eine Menüleiste. Am Handy bleiben die zwei Wege,
+       die man oft braucht, und hinter ⋮ der Rest. -->
   <div class="topbar__tools">
+    <button class="topbar__icon" id="btn-teilen" title="Teilen" aria-label="Teilen"><svg class="ic"><use href="#i-share"></use></svg></button>
     <button class="topbar__icon" id="btn-settings" title="Einstellungen" aria-label="Einstellungen"><svg class="ic"><use href="#i-settings"></use></svg></button>
+    <button class="topbar__icon" id="btn-mehr" title="Mehr" aria-label="Mehr" aria-haspopup="dialog"><svg class="ic"><use href="#i-mehr"></use></svg></button>
   </div>
 </header>
+
+<!-- Was am Text arbeitet, in derselben Reihenfolge wie in der Linux-App. Die
+     Knöpfe werden grau statt zu verschwinden, damit jeder seinen Ort behält. Nur
+     „Rückgängig" kommt und geht: Es gehört zur letzten Änderung. -->
+<div class="werkzeugleiste" role="toolbar" aria-label="Text bearbeiten">
+  <button class="btn btn--leiste" id="btn-vorlesen" hidden>
+    <svg class="ic"><use href="#i-laut"></use></svg> <span id="wort-vorlesen">Vorlesen</span>
+  </button>
+  <button class="btn btn--leiste" id="btn-alles">Alles ändern</button>
+  <button class="btn btn--leiste" id="btn-zurueck" hidden>Rückgängig</button>
+  <button class="btn btn--leiste btn--gefahr" id="btn-leeren">
+    <svg class="ic"><use href="#i-trash"></use></svg> <span id="wort-leeren">Löschen</span>
+  </button>
+</div>
 
 <main id="app">
   <!-- Hinter dem Schreibfeld liegt ein Zwilling mit demselben Text — unsichtbar
@@ -101,61 +119,53 @@
   <!-- Die Funde entstehen erst nach dem Prüfen. Ohne „aria-live" bekommt eine
        Vorlesefunktion gar nicht mit, dass hier etwas erschienen ist. -->
   <div id="funde" role="region" aria-live="polite" aria-label="Gefundene Stellen"></div>
-  <p class="hint" id="status" role="status"></p>
+  <div class="stand">
+    <p class="hint" id="status" role="status"></p>
+    <span class="hint" id="zaehler"></span>
+  </div>
 
 </main>
 
 <footer class="leiste">
-  <!-- EIN Knopf. Er prüft, wendet alles Eindeutige an und zeigt das Ergebnis —
-       kein Auswählen, kein Fenster davor. Was danach zu tun ist, erscheint erst
-       danach: der Weg zurück, und falls es nicht passt, Rückgängig. -->
-  <button class="btn btn--haupt" id="btn-pruefen">
-    <svg class="ic"><use href="#i-check"></use></svg> Korrigieren
+  <!-- Kam der Text aus dem Markier-Menü einer anderen App, ist das der eine
+       richtige Weg hinaus. Sonst ist der Knopf nicht da. -->
+  <button class="btn btn--haupt" id="btn-zurueckgeben" hidden>
+    <svg class="ic"><use href="#i-undo"></use></svg> Zurückgeben
   </button>
 
-  <!-- Drei Stufen statt zweier gleich großer Blöcke: „Zurückgeben" ist der
-       eine richtige Weg (gefüllt), „Teilen" der zweitbeste (getönt), und was
-       selten gebraucht wird, steht als bloßes Wort darunter. Am Rechner gibt
-       es kein Zurückgeben — dann ist „Teilen" von selbst das Auffälligste. -->
-  <div id="danach" class="danach" hidden>
-    <button class="btn btn--haupt" id="btn-zurueckgeben" hidden>
-      <svg class="ic"><use href="#i-undo"></use></svg> <span id="wort-zurueck">Zurückgeben</span>
-    </button>
-    <button class="btn btn--haupt btn--tonal" id="btn-teilen">
-      <svg class="ic"><use href="#i-share"></use></svg> Teilen
-    </button>
+  <!-- Der Fuß der Linux-App: Alles liegt offen da, nichts klappt auf. Die
+       Fragen stehen am Handy über den Feldern statt daneben. -->
+  <div class="kontext">
+    <label class="kontext__feld" for="empfaenger">Für wen
+      <select id="empfaenger"></select>
+    </label>
+    <label class="kontext__feld kontext__feld--breit" for="zettel">Worum geht’s?
+      <input id="zettel" type="text" autocomplete="off" enterkeyhint="done"
+             placeholder="freiwillig, z. B. Widerspruch">
+    </label>
   </div>
 
-  <!-- Mülleimer und Rückgängig standen bis hierher IN „danach" — also erst
-       sichtbar, nachdem das Korrigieren etwas gefunden hatte. Wer sich nur
-       vertippt hatte, kam gar nicht an sie heran und musste den ganzen Text
-       von Hand markieren. Jetzt stehen sie außerhalb und damit immer da:
-       der Eimer, sobald etwas im Feld steht, Rückgängig, sobald es etwas
-       zurückzunehmen gibt. Ist beides nichts, ist die Zeile weg — sonst
-       risse die Lücke die Leiste unnötig auseinander. -->
-  <div id="klein" class="leiste__klein" hidden>
-    <button class="btn btn--text" id="btn-zurueck" hidden>
-      <svg class="ic"><use href="#i-undo"></use></svg> Rückgängig
-    </button>
-    <button class="btn btn--text" id="btn-vorlesen" hidden>
-      <svg class="ic"><use href="#i-laut"></use></svg> <span id="wort-vorlesen">Vorlesen</span>
-    </button>
-    <button class="btn btn--text btn--gefahr" id="btn-leeren" hidden>
-      <svg class="ic"><use href="#i-trash"></use></svg> Löschen
-    </button>
+  <div class="wege">
+    <button class="btn btn--weg btn--voll" id="btn-pruefen">Prüfen</button>
+    <button class="btn btn--weg" id="btn-korrigieren">KI-Korrektur</button>
+    <button class="btn btn--weg" id="btn-formulieren">Vorschläge</button>
   </div>
+  <p class="hint" id="ki-hinweis"></p>
 </footer>
 
-<!-- Korrigieren und Übersetzen stehen zusammen hinter dem KI-Knopf: Beides
-     braucht denselben Schlüssel und dasselbe Internet, und ein sechster Knopf
-     hätte die Leiste auf schmalen Handys wieder aufgeklappt. -->
+<!-- Das Menü ⋮ und die Sprachen kommen von unten herein, wo der Daumen ist. -->
+<dialog id="dlg-mehr" class="blatt" aria-label="Mehr">
+  <button class="blatt__zeile" id="btn-einfuegen" hidden><svg class="ic"><use href="#i-einspielen"></use></svg> Einfügen und prüfen</button>
+  <button class="blatt__zeile" id="btn-kopieren"><svg class="ic"><use href="#i-copy"></use></svg> Ganzen Text kopieren</button>
+  <button class="blatt__zeile" id="btn-uebersetzen"><svg class="ic"><use href="#i-globus"></use></svg> Übersetzen …</button>
+  <button class="blatt__zeile blatt__zu" id="btn-mehr-zu"><svg class="ic"><use href="#i-close"></use></svg> Schließen</button>
+</dialog>
 
-<!-- Was man selten braucht, steht hinter den drei Punkten. Vorher standen
-     Kopieren, Einfügen und Löschen dauerhaft in der Leiste und machten aus
-     vier Knöpfen sieben. -->
-
-
-
+<dialog id="dlg-sprachen" class="blatt" aria-labelledby="sprachen-titel">
+  <h2 class="blatt__titel" id="sprachen-titel">Übersetzen nach</h2>
+  <div class="sprachen" id="sprachen"></div>
+  <button class="blatt__zeile blatt__zu" id="btn-sprachen-zu"><svg class="ic"><use href="#i-close"></use></svg> Schließen</button>
+</dialog>
 
 <!-- Die Einstellungen sind ein eigener Bildschirm, kein Fenster im Fenster:
      Das Zahnrad tauscht den Schreibbildschirm gegen diesen hier aus, der Pfeil
@@ -218,17 +228,6 @@
           <em id="modell-hinweis"></em>
         </label>
 
-        <!-- Der Tonfall stand bis hierher als Liste an dieser Stelle. Er ist
-             jetzt die Frage „Für wen?" im Kasten unter den Funden — dort, wo
-             gleich danach auf „KI-Korrektur" gedrückt wird. Im Zahnrad sah ihn
-             niemand, und eine Wahl, die man nicht sieht, wirkt wie eine Laune
-             der Maschine. Bleibt der Hinweis, damit niemand hier sucht. -->
-        <div class="field">
-          Für wen der Text ist
-          <em>Steht beim Korrigieren: „Für wen?" und der Zettel „Worum geht’s?"
-            im Kasten unter den Funden.</em>
-        </div>
-
         <!-- Was bisher verbraucht wurde. Zählt die App selbst mit, aus den
              Angaben, die jede Antwort mitliefert — der Blick ins Dashboard
              bleibt einem damit erspart. -->
@@ -243,21 +242,6 @@
                target="_blank" rel="noopener">Guthaben aufladen&nbsp;↗</a>
           </div>
         </div>
-
-        <label class="field">Übersetzen <em>braucht den Schlüssel und Internet</em>
-          <!-- KI-Korrektur und Vorschläge stehen als Kasten unter den Funden,
-               nicht mehr hier. Diese beiden bleiben versteckt, weil ihre
-               Verdrahtung dort weiterhin gebraucht wird. -->
-          <button id="btn-korrigieren" type="button" hidden></button>
-          <button id="btn-formulieren" type="button" hidden></button>
-          <div class="reihe-klein">
-            <select id="zielsprache" aria-label="Zielsprache"><option value="Deutsch">Deutsch</option><option value="Englisch">Englisch</option><option value="Türkisch">Türkisch</option><option value="Polnisch">Polnisch</option><option value="Russisch">Russisch</option><option value="Arabisch">Arabisch</option></select>
-            <!-- Das Wort steckt in einem eigenen span: app.js schreibt beim
-                 Sprachwechsel „Nach Englisch übersetzen“ hinein. Ohne den span
-                 brach die Zeile mit einem Fehler ab. -->
-            <button class="btn btn--klein" id="btn-uebersetzen" type="button"><svg class="ic"><use href="#i-globus"></use></svg> <span class="btn__wort">Übersetzen</span></button>
-          </div>
-        </label>
 
       </div>
     </div>

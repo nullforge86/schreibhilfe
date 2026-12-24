@@ -23,10 +23,10 @@ fehlt:
 | „kwalität" → Qualität, „fileicht" → vielleicht | ➜ **diese App** |
 | Ein angefangenes Wort zu Ende schreiben | ➜ **diese App** |
 | Den eigenen Text im Feld anhören | ➜ **diese App** |
-| Ganzen Text auf einmal korrigieren lassen | ➜ **diese App** (KI-Knopf) |
-| In eine andere Sprache übersetzen | ➜ **diese App** (KI-Knopf) |
-| Sätze verständlicher formulieren | ➜ **diese App** (KI-Knopf) |
-| Sagen, für wen der Text ist und worum es geht | ➜ **diese App** (KI-Knopf) |
+| Ganzen Text auf einmal korrigieren lassen | ➜ **diese App** (KI-Korrektur) |
+| In eine andere Sprache übersetzen | ➜ **diese App** (⋮ → Übersetzen) |
+| Sätze verständlicher formulieren | ➜ **diese App** (Vorschläge) |
+| Sagen, für wen der Text ist und worum es geht | ➜ **diese App** (Felder unten) |
 | Text aufbewahren und weiterreichen | ➜ **diese App** |
 
 ## Prüfen
@@ -35,6 +35,10 @@ Der Knopf **„Prüfen"** sucht ausdrücklich nur nach Fehlern, die ein
 Rechtschreibprüfer nicht finden *kann*, weil beide Schreibweisen für sich
 genommen richtige Wörter sind. Jeder Fund wird einzeln angezeigt. Nichts
 ändert sich von allein, und **„Rückgängig"** holt jede Änderung zurück.
+
+Wem das zu viele Schritte sind: **„Alles ändern"** über dem Feld wendet alles
+auf einmal an, und die geänderten Stellen leuchten grün. Auch das nimmt
+„Rückgängig" zurück.
 
 Es gibt drei Sorten von Funden. Welche es ist, steht als Wort oben auf der
 Karte. Eine Farbe allein müsste man erst lernen.
